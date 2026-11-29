@@ -261,6 +261,9 @@ html{min-height:calc(100% + env(safe-area-inset-top))}
 .kbr{display:grid;grid-template-columns:minmax(0,1fr) 80px 64px;gap:4px 8px;align-items:center;padding:8px 0;border-top:.5px solid var(--ln);font-size:14px;font-variant-numeric:tabular-nums}.kbr span:nth-child(2),.kbr span:nth-child(3){text-align:right}
 .kyr{padding:10px 0;border-top:.5px solid var(--ln)}.kyb{height:8px;border-radius:4px;background:var(--fill);margin-top:5px;overflow:hidden}.kyb i{display:block;height:8px;border-radius:4px}
 .kls{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:center;width:100%;border:0;border-top:.5px solid var(--ln);background:none;color:var(--ink);font:inherit;font-size:14px;text-align:left;padding:10px 0}.kls small{display:block;color:var(--mut);font-size:12px;font-weight:400}.kls>b{text-align:right;font-variant-numeric:tabular-nums}
+.dcr{display:block;width:100%;border:0;border-top:.5px solid var(--ln);background:none;color:var(--ink);font:inherit;text-align:left;padding:12px 0}.dch{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:15px}.dch>b{font-size:17px;font-variant-numeric:tabular-nums}
+.dcg{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;font-size:12px;color:var(--mut)}.dcg b{display:block;color:var(--ink);font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}.dcg b.dn{color:#FF3B30}.dcg b.up{color:#34C759}
+.dcb{display:inline-block;font-size:11px;font-weight:600;padding:2px 7px;border-radius:8px;background:var(--fill);color:var(--mut);margin-left:6px;vertical-align:middle}.dcb.g{background:#34C75926;color:#1E8E3E}.dcb.y{background:#FF9F0A26;color:#B26A00}
 .txb{height:10px;border-radius:5px;background:var(--fill);overflow:hidden;margin:2px 0 4px}.txb>i{display:block;height:10px;background:#34C759;border-radius:5px}
 .upd{display:block;width:100%;border:0;border-radius:12px;margin-top:10px;padding:10px 12px;background:var(--acc);color:#fff;font-size:13px;font-weight:600;text-align:left}.upd[hidden]{display:none}
 .kb{display:inline-block;font-style:normal;font-size:10px;font-weight:700;color:#fff;background:#007AFF;border-radius:5px;padding:1px 5px;margin-left:6px;vertical-align:1px}
@@ -517,6 +520,23 @@ html{min-height:calc(100% + env(safe-area-inset-top))}
 <p class="note" id="pmS"></p>
 </section>
 <section data-v="plan" data-s="pm">
+<h2>Durchschnitt senken</h2>
+<p class="sub" id="dcEmpty" style="margin:0">Braucht das Kaufjournal, damit dein Einstand je Coin bekannt ist.</p>
+<div id="dcBox" hidden>
+<p class="sub" style="margin:0 0 10px">Wo bewegt ein kleiner Zukauf deinen Einstand am stärksten – und wie steht der Coin dabei in der Preis-Matrix?</p>
+<div class="cl">Zukauf je Coin</div>
+<div class="chips seg" id="dcAmt"></div>
+<div class="cl" style="margin-top:10px">Qualität laut Score (Stark ab 60, Mittel ab 45)</div>
+<div class="chips seg" id="dcF"></div>
+<div class="cl" style="margin-top:10px">Reihenfolge</div>
+<div class="chips seg" id="dcS"></div>
+<p class="note" id="dcSum" style="margin-top:10px"></p>
+<div id="dcL"></div>
+<button type="button" class="lnk" id="dcMore" style="margin-top:6px"></button>
+<p class="note" id="dcN"></p>
+</div>
+</section>
+<section data-v="plan" data-s="pm">
 <h2>Kaufsignale</h2>
 <div id="pmL"></div>
 <p class="note">Rabatt (0 bis 100) ist der Mittelwert aus zwei Messungen an den eigenen Kursen des Coins: Lage im Band zwischen Jahreshoch und Jahrestief (am Tief = 100) und Abstand zum 200-Tage-Schnitt (50 % darunter = 100, 50 % darüber = 0). Die Preisstufen sind die Kurse, bei denen der Rabatt 55 bzw. 70 erreicht. Qualität ist der Score der App. Im Balken: grün = Rabattzonen, grauer Strich = 200-Tage-Schnitt, blauer Strich = dein Einstand (sobald das Journal da ist), Punkt = aktueller Kurs. Premium und Discount folgen der Range-Logik: über dem Gleichgewicht (50 % zwischen Hoch und Tief) ist Premium, darunter Discount. Ein Kaufsignal entsteht, wenn alle drei Pflichtpunkte (mit * markiert) erfüllt sind und dazu mindestens zwei der vier Zusatzpunkte; nur die Pflichtpunkte ergeben eine Vorstufe. Funding und Open Interest kommen aus den Derivate-Daten von CoinGecko, soweit es für den Coin Perpetuals gibt; hohes positives Funding heißt viele gehebelte Käufer. Ein niedriger Preis sagt nichts darüber, ob er weiter fällt. Rechenmodell der App, keine Finanzberatung.</p>
@@ -703,6 +723,18 @@ html{min-height:calc(100% + env(safe-area-inset-top))}
 <button type="button" class="lnk" id="txMore" style="margin-top:6px"></button>
 <div class="acts2"><button class="btn" type="button" id="txExp">Jahr als CSV exportieren</button></div>
 <p class="note" id="txMsg">Die CSV enthält jede verkaufte Tranche mit Anschaffungs- und Verkaufsdatum, Haltedauer, Erlös, Einstand und Gewinn sowie alle Erträge des Jahres.</p>
+</section>
+<section id="hfBox">
+<h2>Haltefrist: was schon frei ist</h2>
+<div id="hfHead"></div>
+<p class="note">Grün: Stücke, die länger als ein Jahr gehalten sind (Jahresfrist nach § 23 EStG abgelaufen). Orange: unter einem Jahr. Werte zum aktuellen Kurs.</p>
+<div class="cl" style="margin-top:14px">Was in den nächsten zwölf Monaten frei wird</div>
+<svg id="hfC" viewBox="0 0 340 150" role="img" aria-label="Wert der Tranchen, die je Monat die Jahresfrist erreichen" style="width:100%;height:auto;display:block"></svg>
+<div id="hfMon"></div>
+<div class="cl" style="margin-top:16px">Je Coin: Anteil über 1 Jahr</div>
+<div id="hfL"></div>
+<button type="button" class="lnk" id="hfMore" style="margin-top:6px"></button>
+<p class="note">Monat antippen zeigt die Coins. Gerechnet nach „zuerst gekauft, zuerst verkauft“ aus dem Journal; auch Earn-Gutschriften haben ihre eigene Jahresfrist ab dem Tag der Gutschrift. Rechengrundlage, keine Steuerberatung.</p>
 </section>
 <section>
 <h2>Bald über 1 Jahr gehalten</h2>
@@ -1391,7 +1423,7 @@ function drawViz(){if(!D.length)return;if(D[0].sc===undefined)calc();const v=doc
  if(v==="home"){drawMst();drawTM()}
  if(v==="mkt")mktViz();
  if(v==="jrn"){const s=SUB.jrn;if(s==="pnl")drawJr();if(s==="tax")drawTax();if(s==="earn")drawEarn();if(s==="rd")drawRd();if(s==="kap")drawKap()}if(v==="ana"){const s=SUB.ana;if(s==="ant")drawAnt();if(s==="chk"){drawCk();drawSW()}if(s==="ret"){drawCmp();drawCtb();drawDrift();drawRisk();drawHM()}if(s==="nar"){drawNar();drawMy()}}
- if(v==="plan"){const s=SUB.plan;if(s==="buy")drawBuy();if(s==="pm")drawPM();if(s==="sim"){drawSim();drawSz()}if(s==="ziel")drawTg()}}
+ if(v==="plan"){const s=SUB.plan;if(s==="buy")drawBuy();if(s==="pm"){drawPM();drawDC()}if(s==="sim"){drawSim();drawSz()}if(s==="ziel")drawTg()}}
 let rzT=0;window.addEventListener("resize",()=>{clearTimeout(rzT);rzT=setTimeout(drawViz,150)});
 /* ===== v9: Marktleiste, weitere Charts, Version, Backup ===== */
 const ICOK=/^https:\/\/(coin-images|assets)\.coingecko\.com\/coins\/images\/[\w\/.%-]+(\?\d+)?$/;
@@ -1405,7 +1437,7 @@ function autoSync(){if(!S.auto||document.hidden||!D.length||S.bgOff)return;const
 $("autoCb").checked=!!S.auto;$("autoCb").addEventListener("change",e=>{S.auto=e.target.checked;save();if(S.auto)autoSync()});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(autoSync,600)});setInterval(autoSync,60e3);setTimeout(autoSync,1200);
 $("wdBtn").addEventListener("click",async()=>{const txt=JSON.stringify({app:"depot-widget",at:new Date().toISOString(),coins:D.map(d=>[d.t,d.id,d.q])});try{await navigator.clipboard.writeText(txt);dmsg("Für das Widget kopiert. Jetzt Scriptable öffnen und das Widget-Skript einmal starten.")}catch(e){$("box").value=txt;$("box").focus();$("box").select();dmsg("Text steht im Feld – bitte kopieren, dann Scriptable öffnen und das Skript starten.")}});
-const VER="33",VERD="29.11.2026";
+const VER="34",VERD="29.11.2026";
 function drawMv(pass){const P=[["1","24 h",8],["7","7 T",20],["30","30 T",40],["90","90 T",60]],cur=P.find(p=>p[0]===UI.mp)||P[0],N=+cur[0];
  $("srt").innerHTML=P.map(f=>`<button type="button" class="chip" data-s="${f[0]}" aria-pressed="${cur[0]===f[0]}">${f[1]}</button>`).join("");$("qnote").hidden=true;
  const rows=D.filter(pass).map(d=>{const r=retN(d,N);return{d,r,e:r!==null&&isFinite(r)&&r>-100?d.v-d.v/(1+r/100):0}}),tot=rows.reduce((a,x)=>a+x.e,0),ok=rows.filter(x=>x.r!==null&&isFinite(x.r)),up=ok.filter(x=>x.r>=0).sort((a,b)=>b.r-a.r),dn=ok.filter(x=>x.r<0).sort((a,b)=>a.r-b.r),no=rows.filter(x=>x.r===null||!isFinite(x.r)),srt=ok.map(x=>x.r).sort((a,b)=>a-b),med=srt.length?(srt[Math.floor((srt.length-1)/2)]+srt[Math.ceil((srt.length-1)/2)])/2:null,bt=btcRet(N);
@@ -1908,6 +1940,42 @@ $("kpC").addEventListener("click",e=>{const b=e.target.closest("[data-km]");if(b
 $("kpMon").addEventListener("click",e=>{const b=e.target.closest("[data-kn]");if(b){VZ.km+=+b.dataset.kn;drawKap()}});
 $("kpBox").addEventListener("click",e=>{const b=e.target.closest(".kls[data-t]");if(b)openSheet(b.dataset.t)});
 $("kpRM").addEventListener("click",()=>{VZ.kr=999;drawKap()});$("kpOM").addEventListener("click",()=>{VZ.ko=999;drawKap()});
+/* ===== v34: Durchschnitt senken (Einstand x Preis-Matrix) ===== */
+VZ.dcf=VZ.dcf||"st";VZ.dcs=VZ.dcs||"w";VZ.dcn=8;
+function dcRows(X){const C0=JC||(JC=jrCalc()),last={};JR.tx.forEach(r=>{if(r[1]==="buy"&&r[4]>=20&&r[3]>0&&!/Umstellung|Zusammenlegung/.test(r[7]||""))last[r[2]]=[r[0],r[4]/r[3]]});const T=D.reduce((a,d)=>a+d.v,0);
+ return D.map(d=>{const c=C0[d.t];if(!c||c.unk||!(c.q>1e-9)||!(c.cost>0)||!(d.p>0))return null;const avg=c.cost/c.q,na=(c.cost+X)/(c.q+X/d.p),x=disc(d),f=flagOf(d.t),r={d,x,f};r.s=x?pmSig(r):null;const lb=last[d.t];
+  return{d,c,avg,na,w:(1-na/avg)*100,below:(d.p/avg-1)*100,be:(na/d.p-1)*100,x,f,s:r.s,sc:d.sc.tot,lb,since:lb?(d.p/lb[1]-1)*100:null,mon:lb?(Date.now()/1000-lb[0])/2629800:null,sh:T>0?c.val/T*100:0}}).filter(Boolean)}
+function drawDC(){const has=hasJr();$("dcEmpty").hidden=has;$("dcBox").hidden=!has;if(!has)return;S.dca=[50,100,250,500].includes(+S.dca)?+S.dca:100;const X=S.dca,m=(v,k=0)=>S.hide?"••••":eur(v,k);
+ $("dcAmt").innerHTML=chipsH([[50,"50 €"],[100,"100 €"],[250,"250 €"],[500,"500 €"]].map(a=>[String(a[0]),a[1]]),String(X),"dca");
+ $("dcF").innerHTML=chipsH([["st","Stark"],["mi","Ab Mittel"],["al","Alle"]],VZ.dcf,"dcf");$("dcS").innerHTML=chipsH([["w","Wirkung"],["s","Signal"],["l","Lange her"]],VZ.dcs,"dcs");
+ const all=dcRows(X),under=all.filter(r=>r.below<-3),mini=r=>r.c.cost<150&&r.sh<.8,min=VZ.dcf==="st"?60:VZ.dcf==="mi"?45:-1,rows=under.filter(r=>!mini(r)&&r.sc>=min&&(VZ.dcf==="al"||!(r.f&&r.f[0]>=10)));
+ rows.sort(VZ.dcs==="w"?(a,b)=>b.w-a.w:VZ.dcs==="l"?(a,b)=>(b.mon||0)-(a.mon||0):(a,b)=>((b.s?b.s.lvl:-1)-(a.s?a.s.lvl:-1))||((b.x?b.x.R:0)-(a.x?a.x.R:0))||b.w-a.w);
+ const fg=MK.fng&&MK.fng.length?MK.fng[MK.fng.length-1][1]:null,mxW=Math.max(...rows.map(r=>r.w),1),sigN=rows.filter(r=>r.s&&r.s.lvl===2).length;
+ $("dcSum").textContent=under.length+" deiner Coins liegen mehr als 3 % unter dem Einstand, "+rows.length+" davon "+(rows.length===1?"passt":"passen")+" zum Filter"+(sigN?", "+sigN+" mit vollem Kaufsignal der Preis-Matrix":"")+"."+(fg!==null?" Fear & Greed heute: "+fg+".":"");
+ const dt=t=>new Date(t*1000).toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit",year:"2-digit"}),bd=r=>!r.s?'<span class="dcb">keine Historie</span>':r.s.lvl===2?'<span class="dcb g">Kaufsignal</span>':r.s.lvl===1?'<span class="dcb y">Basis erfüllt</span>':'<span class="dcb">kein Signal</span>';
+ $("dcL").innerHTML=rows.slice(0,VZ.dcn).map(r=>`<button type="button" class="dcr" data-t="${r.d.t}"><div class="dch"><span>${ico(r.d.t)}<b>${r.d.t}</b> ${bd(r)}</span><b class="up">−${r.w.toLocaleString("de-DE",{minimumFractionDigits:1,maximumFractionDigits:1})} %</b></div><div class="ebt" style="margin:6px 0"><i style="width:${(r.w/mxW*100).toFixed(1)}%;background:#34C759"></i></div><div class="dcg"><span>Einstand je Stück<b>${prc(r.avg)} → ${prc(r.na)}</b></span><span>Kurs zu Einstand<b class="dn">${sg(r.below,0)} %</b></span><span>Score · Rabatt<b>${Math.round(r.sc)} · ${r.x?Math.round(r.x.R):"–"}</b></span><span>Bis ±0 danach<b>${sg(r.be,0)} %</b></span><span>Letzter Kauf<b>${r.lb?dt(r.lb[0]):"–"}</b></span><span>Kurs seitdem<b class="${r.since===null?"":cls(r.since)}">${r.since===null?"–":sg(r.since,0)+" %"}</b></span></div>${r.f?`<div class="lgw" style="margin-top:6px">Risiko-Abzug ${r.f[0]}: ${esc(r.f[1])}</div>`:""}</button>`).join("")||'<div class="sub" style="padding:10px 0">Kein Coin erfüllt diesen Filter. Mit „Ab Mittel“ oder „Alle“ erscheinen mehr.</div>';
+ $("dcMore").hidden=rows.length<=VZ.dcn;$("dcMore").textContent="Alle "+rows.length+" zeigen";
+ const ab=all.filter(r=>r.below>=-3).length,mn=under.filter(mini).length;$("dcN").textContent="Wirkung = um wie viel Prozent dein Einstand je Stück sinkt, wenn du heute "+X+" € zum aktuellen Kurs dazukaufst. Sie ist groß, wenn der Kurs weit unter dem Einstand liegt und die Position klein ist – beides sagt nichts über die Qualität. Deshalb stehen Score, Rabatt und Signal der Preis-Matrix daneben; alle Werte rechnen bei jedem Sync neu. Nicht gezeigt: "+ab+" Coins am oder über dem Einstand"+(mn?", "+mn+" Kleinstpositionen (Einstand unter 150 € und unter 0,8 % des Depots)":"")+". Ein niedrigerer Einstand verkleinert keinen Verlust. Rechenhilfe, keine Empfehlung."}
+$("dcBox").addEventListener("click",e=>{let b=e.target.closest("[data-dca]");if(b){S.dca=+b.dataset.dca;save();drawDC();return}b=e.target.closest("[data-dcf]");if(b){VZ.dcf=b.dataset.dcf;VZ.dcn=8;drawDC();return}b=e.target.closest("[data-dcs]");if(b){VZ.dcs=b.dataset.dcs;drawDC();return}if(e.target.closest("#dcMore")){VZ.dcn=999;drawDC();return}b=e.target.closest(".dcr[data-t]");if(b)openSheet(b.dataset.t)});
+/* ===== v34: Haltefrist-Übersicht ===== */
+VZ.hm=-1;VZ.hn=12;
+function drawHf(){if(!hasJr()||!$("hfBox"))return;const L=jLots(),now=Date.now()/1000,Yr=365*86400,m=(v,k=0)=>S.hide?"••••":eur(v,k),rows=[],nd=new Date(),m0=nd.getFullYear()*12+nd.getMonth(),MS=[];for(let i=0;i<13;i++)MS.push({i:m0+i,v:0,c:{}});let vF=0,vS=0,gF=0,gS=0;
+ Object.keys(L).forEach(t=>{const d=byA(t);if(!d||!(d.p>0))return;let qF=0,qS=0,cF=0,cS=0,nx=null;L[t].forEach(l=>{if(l.q<=1e-9)return;if(now-l.ts>=Yr){qF+=l.q;cF+=l.c||0}else{qS+=l.q;cS+=l.c||0;const ft=l.ts+Yr;if(l.q*d.p>=5&&(nx===null||ft<nx))nx=ft;const fd=new Date(ft*1000),k=fd.getFullYear()*12+fd.getMonth()-m0;if(k>=0&&k<13){MS[k].v+=l.q*d.p;MS[k].c[t]=(MS[k].c[t]||0)+l.q*d.p}}});
+  const v=(qF+qS)*d.p;if(v<1)return;vF+=qF*d.p;vS+=qS*d.p;gF+=qF*d.p-cF;gS+=qS*d.p-cS;rows.push({t,d,v,vF:qF*d.p,pf:qF/(qF+qS)*100,nx,gF:qF*d.p-cF})});
+ const T=vF+vS||1,pf=vF/T*100;
+ $("hfHead").innerHTML=`<div class="ksb"><i style="width:${pf.toFixed(2)}%;background:#34C759"></i><i style="width:${(100-pf).toFixed(2)}%;background:var(--e2)"></i></div><div class="kp" style="margin-top:10px"><div class="k"><div class="l">Über 1 Jahr gehalten</div><div class="v up">${m(vF)}</div><div class="x">${Math.round(pf)} % des Depots · offenes Ergebnis ${S.hide?"••••":sg(gF,0)+" €"}</div></div><div class="k"><div class="l">Unter 1 Jahr gehalten</div><div class="v">${m(vS)}</div><div class="x">${Math.round(100-pf)} % · offenes Ergebnis ${S.hide?"••••":sg(gS,0)+" €"}</div></div></div>`;
+ const W=340,H=150,pl=34,pr=6,pt=8,pb=20,iw=W-pl-pr,ih=H-pt-pb,mx0=Math.max(...MS.map(o=>o.v),1),stp=Math.pow(10,Math.floor(Math.log10(mx0))),nice=[1,2,2.5,5,10].map(k=>k*stp).find(k=>k*3>=mx0)||stp*10,mx=nice*3,y=v=>pt+ih-v/mx*ih,bw=iw/MS.length,ml=o=>new Date(Math.floor(o.i/12),o.i%12,1).toLocaleDateString("de-DE",{month:"short"}),mlL=o=>new Date(Math.floor(o.i/12),o.i%12,1).toLocaleDateString("de-DE",{month:"long",year:"numeric"});
+ if(VZ.hm<0){const k=MS.findIndex(o=>o.v>=T*.005);VZ.hm=k>=0?k:0}let g="";for(let i=0;i<=3;i++){const v=nice*i;g+=`<line x1="${pl}" x2="${W-pr}" y1="${y(v)}" y2="${y(v)}" stroke="var(--ln)" stroke-width=".5"/><text x="${pl-4}" y="${y(v)+3}" text-anchor="end" font-size="9" fill="var(--mut)">${S.hide?"":Math.round(v)}</text>`}
+ MS.forEach((o,j)=>{const x=pl+bw*j+1.5,w=Math.max(1,bw-3);if(o.v>0)g+=`<rect x="${x.toFixed(1)}" y="${y(o.v).toFixed(1)}" width="${w.toFixed(1)}" height="${Math.max(.5,y(0)-y(o.v)).toFixed(1)}" rx="2" fill="#34C759" opacity="${VZ.hm===j?1:.45}"/>`;if(j%2===0)g+=`<text x="${(pl+bw*j+bw/2).toFixed(1)}" y="${H-6}" text-anchor="middle" font-size="9" fill="var(--mut)">${ml(o)}</text>`;g+=`<rect x="${(pl+bw*j).toFixed(1)}" y="${pt}" width="${bw.toFixed(1)}" height="${ih}" fill="transparent" data-hm="${j}"/>`});
+ $("hfC").innerHTML=g;const o=MS[VZ.hm],cl=Object.entries(o.c).filter(x=>x[1]>=.5).sort((a,b)=>b[1]-a[1]);
+ $("hfMon").innerHTML=`<div class="tgh" style="margin-top:8px"><span><b>${mlL(o)}</b></span><span>${m(o.v)} werden frei</span></div>`+(cl.length?cl.slice(0,8).map(x=>`<div class="cr"><span>${ico(x[0])}<b>${x[0]}</b></span><span>${m(x[1])}</span></div>`).join("")+(cl.length>8?`<div class="sub" style="margin-top:4px">… und ${cl.length-8} weitere</div>`:""):'<div class="sub">In diesem Monat erreicht keine Tranche die Jahresfrist.</div>');
+ rows.sort((a,b)=>b.v-a.v);const dt=t=>new Date(t*1000).toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit",year:"2-digit"});
+ $("hfL").innerHTML=rows.slice(0,VZ.hn).map(r=>`<button type="button" class="kls" data-t="${r.t}"><span>${ico(r.t)}<b>${r.t}</b><small>${r.pf>=99.9?"ganze Position über 1 Jahr":r.nx?"nächste Tranche ab 5 € am "+dt(r.nx)+" (in "+Math.ceil((r.nx-now)/86400)+" Tagen)":""}</small></span><b>${Math.round(r.pf)} %<small>${m(r.vF)} von ${m(r.v)}</small></b><div class="kyb" style="grid-column:1/-1;background:color-mix(in srgb,var(--e2) 30%,transparent)"><i style="width:${r.pf.toFixed(1)}%;background:#34C759"></i></div></button>`).join("");
+ $("hfMore").hidden=rows.length<=VZ.hn;$("hfMore").textContent="Alle "+rows.length+" zeigen"}
+$("hfC").addEventListener("click",e=>{const b=e.target.closest("[data-hm]");if(b){VZ.hm=+b.dataset.hm;drawHf()}});
+$("hfL").addEventListener("click",e=>{const b=e.target.closest(".kls[data-t]");if(b)openSheet(b.dataset.t)});
+$("hfMore").addEventListener("click",()=>{VZ.hn=999;drawHf()});
+const drawTax0=drawTax;drawTax=function(){drawTax0();drawHf()};
 applySub();
 render();bgRender();
 {let v="home";try{v=sessionStorage.getItem("depot-view")||"home"}catch(e){}setView(D.length?v:"home")}
