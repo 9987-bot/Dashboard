@@ -1326,7 +1326,7 @@ function autoSync(){if(!S.auto||document.hidden||!D.length||S.bgOff)return;const
 $("autoCb").checked=!!S.auto;$("autoCb").addEventListener("change",e=>{S.auto=e.target.checked;save();if(S.auto)autoSync()});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(autoSync,600)});setInterval(autoSync,60e3);setTimeout(autoSync,1200);
 $("wdBtn").addEventListener("click",async()=>{const txt=JSON.stringify({app:"depot-widget",at:new Date().toISOString(),coins:D.map(d=>[d.t,d.id,d.q])});try{await navigator.clipboard.writeText(txt);dmsg("Für das Widget kopiert. Jetzt Scriptable öffnen und das Widget-Skript einmal starten.")}catch(e){$("box").value=txt;$("box").focus();$("box").select();dmsg("Text steht im Feld – bitte kopieren, dann Scriptable öffnen und das Skript starten.")}});
-const VER="27",VERD="29.11.2026";
+const VER="28",VERD="29.11.2026";
 function drawMv(pass){const P=[["1","24 h",8],["7","7 T",20],["30","30 T",40],["90","90 T",60]],cur=P.find(p=>p[0]===UI.mp)||P[0],N=+cur[0];
  $("srt").innerHTML=P.map(f=>`<button type="button" class="chip" data-s="${f[0]}" aria-pressed="${cur[0]===f[0]}">${f[1]}</button>`).join("");$("qnote").hidden=true;
  const rows=D.filter(pass).map(d=>{const r=retN(d,N);return{d,r,e:r!==null&&isFinite(r)&&r>-100?d.v-d.v/(1+r/100):0}}),tot=rows.reduce((a,x)=>a+x.e,0),ok=rows.filter(x=>x.r!==null&&isFinite(x.r)),up=ok.filter(x=>x.r>=0).sort((a,b)=>b.r-a.r),dn=ok.filter(x=>x.r<0).sort((a,b)=>a.r-b.r),no=rows.filter(x=>x.r===null||!isFinite(x.r)),srt=ok.map(x=>x.r).sort((a,b)=>a-b),med=srt.length?(srt[Math.floor((srt.length-1)/2)]+srt[Math.ceil((srt.length-1)/2)])/2:null,bt=btcRet(N);
@@ -1586,7 +1586,7 @@ function taxCalc(){if(!JR||!JR.tx)return null;const L={},Y={},Yr=365*86400,yr=ts
    while(need>1e-12&&l.length){const a=l[0],x=Math.min(a.q,need),c0=a.c===null?0:a.c*x/a.q;if(a.c!==null)a.c-=c0;
     if(s){const p=proc*x/q,sh=ts-a.ts<Yr,g=p-c0;if(a.c===null)s.unk=true;s.cost+=c0;if(sh){s.gS+=g;s.qS+=x}else s.gL+=g;o.pc.push({ts,t,q:x,at:a.ts,p,c:c0,g,sh,v,av:a.v,unk:a.c===null})}
     a.q-=x;need-=x;if(a.q<=1e-12)l.shift()}
-   if(s){if(need>1e-9*Math.max(1,q)){s.miss=need;const p=proc*need/q;s.gS+=p;s.qS+=need;s.unk=true;o.pc.push({ts,t,q:need,at:null,p,c:0,g:p,sh:true,v,av:"",unk:true})}
+   if(s){if(need>1e-5*Math.max(1,q)){s.miss=need;const p=proc*need/q;s.gS+=p;s.qS+=need;s.unk=true;o.pc.push({ts,t,q:need,at:null,p,c:0,g:p,sh:true,v,av:"",unk:true})}
     o.sales.push(s);o.gS+=s.gS;o.gL+=s.gL;if(s.unk)o.unk++;const b=by(o,t);b.gS+=s.gS;b.gL+=s.gL}}});
  const now=Date.now()/1000,soon=[];Object.keys(L).forEach(t=>{const d=byA(t);L[t].forEach(a=>{const left=Math.ceil((a.ts+Yr-now)/86400);if(left>0&&left<=90&&d&&a.q*price(d)>=5)soon.push({t,q:a.q,left,val:a.q*price(d),c:a.c,v:a.v})})});
  soon.sort((a,b)=>a.left-b.left);return{Y,soon}}
