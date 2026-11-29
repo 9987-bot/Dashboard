@@ -256,6 +256,7 @@ html{min-height:calc(100% + env(safe-area-inset-top))}
 .elg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--mut);margin-top:6px}.elg i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px}
 .emb{display:flex;align-items:flex-end;gap:3px;height:54px}.emb span{flex:1;height:100%;display:flex;align-items:flex-end}.emb i{display:block;width:100%;border-radius:2px 2px 0 0;background:var(--e1)}
 :root{--e1:light-dark(#2A78D6,#4F8FE8);--e2:light-dark(#C96E00,#D98A1F);--e3:light-dark(#12A07C,#1FAE89);--e4:light-dark(#8A5CD6,#9A7BDE)}
+.txb{height:10px;border-radius:5px;background:var(--fill);overflow:hidden;margin:2px 0 4px}.txb>i{display:block;height:10px;background:#34C759;border-radius:5px}
 .upd{display:block;width:100%;border:0;border-radius:12px;margin-top:10px;padding:10px 12px;background:var(--acc);color:#fff;font-size:13px;font-weight:600;text-align:left}.upd[hidden]{display:none}
 .kb{display:inline-block;font-style:normal;font-size:10px;font-weight:700;color:#fff;background:#007AFF;border-radius:5px;padding:1px 5px;margin-left:6px;vertical-align:1px}
 </style>
@@ -601,6 +602,27 @@ html{min-height:calc(100% + env(safe-area-inset-top))}
 <p class="note">Stand aus den Exporten, nicht live. Die Prozentangabe ist aus den Gutschriften der letzten 30 Tage hochgerechnet und schwankt mit Zinssatz und Kurs.</p>
 </section>
 </div>
+<section data-v="jrn" data-s="rd" id="rdEmpty">
+<h2>Rendite</h2>
+<p class="sub">Die Rendite braucht das Kaufjournal und mindestens einen Sync.</p>
+</section>
+<div id="rdBox" data-v="jrn" data-s="rd" hidden>
+<section>
+<h2>Echte Rendite</h2>
+<div class="kp" id="rdKp"></div>
+</section>
+<section>
+<h2>Depot gegen Bitcoin</h2>
+<svg id="rdC" viewBox="0 0 340 180" role="img" aria-label="Depotwert, Bitcoin-Vergleich und eingezahltes Geld" style="width:100%;height:auto;display:block"></svg>
+<div class="elg" id="rdLeg"></div>
+<p class="note">Bitcoin-Vergleich: Jeder Euro, den du netto eingezahlt hast, wird am selben Tag in Bitcoin getauscht und gehalten; Entnahmen werden genauso abgezogen. Links der senkrechten Marke ist der Depotwert aus deinen eigenen Handelskursen interpoliert. Bitcoin-Kurse vor dem letzten Jahr: CoinGecko, Stand 1. und 15. je Monat, dazwischen interpoliert.</p>
+</section>
+<section>
+<h2>Rendite je Zeitraum</h2>
+<div id="rdPer"></div>
+<p class="note">Zeitgewichtet: Ein- und Auszahlungen sind herausgerechnet, es zählt nur die Kursentwicklung dessen, was am jeweiligen Tag im Depot lag. „Abstand“ in Prozentpunkten. Vergangene Werte sagen nichts über künftige.</p>
+</section>
+</div>
 <section data-v="jrn" data-s="tax" id="txEmpty">
 <h2>Steuerjahre</h2>
 <p class="sub">Noch kein Kaufjournal importiert. Sobald die Journal-Datei über das Zahnrad eingelesen ist, erscheint hier die Aufstellung je Steuerjahr.</p>
@@ -772,7 +794,7 @@ function hSeries(N){const today=dayN(Date.now()),cov=D.filter(d=>PH[d.t]&&PH[d.t
  for(let k=today-N;k<today;k++){let v=0;cov.forEach(d=>{const h=PH[d.t];v+=d.q*h.p[Math.max(0,Math.min(h.p.length-1,k-h.d0))]});pts.push({t:k*864e5+432e5,v:v*T/cn})}
  pts.push({t:Date.now(),v:T});return{pts,cov:cn/T*100,n:cov.length}}
 function nice(mn,mx,n){const span=(mx-mn)||Math.abs(mx)*.02||1,raw=span/n,p=Math.pow(10,Math.floor(Math.log10(raw))),f=raw/p,stp=(f<1.5?1:f<3?2:f<7?5:10)*p,lo=Math.floor(mn/stp)*stp,hi=Math.ceil(mx/stp)*stp,t=[];for(let v=lo;v<=hi+stp/2;v+=stp)t.push(v);return{lo,hi,t,stp}}
-const RNG=[["7d","7 T"],["30","30 T"],["90","90 T"],["365","1 J"],["hist","Verlauf"]];
+const RNG=[["1d","1 T"],["7d","7 T"],["30","30 T"],["90","90 T"],["365","1 J"],["hist","Verlauf"]];
 let CH=null;
 function chartPts(mode){const h=hist();
  if(mode==="hist")return h.length>=2?{pts:h.map(p=>({t:p.t,v:p.v})),lab:"seit Beginn der Aufzeichnung",note:h.length+" eigene Messpunkte, einer pro Sync (höchstens einer pro Stunde). Käufe und Verkäufe verändern diese Kurve mit."}:{pts:null,note:"Der Verlauf braucht mindestens zwei Syncs"+(h.length?" – der erste Messpunkt ist vom "+dfm(h[0].t):"")+"."};
@@ -1112,7 +1134,7 @@ const chipsH=(arr,cur,attr)=>arr.map(m=>`<button type="button" class="chip" data
 const vis=id=>{const e=$(id);return e&&e.clientWidth>0};
 
 /* ---------- Unterreiter ---------- */
-const SUBS={mkt:[["rad","Lage"],["kur","Kurse"],["geld","Markt & Geld"]],ana:[["ant","Anteile"],["chk","Check"],["ret","Rendite"],["nar","Narrative"]],jrn:[["pnl","Gewinn"],["tax","Steuer"],["earn","Earn"]],plan:[["buy","Nachkauf"],["pm","Preise"],["sim","Szenario"],["ziel","Ziele"],["mark","Marken"]]};
+const SUBS={mkt:[["rad","Lage"],["kur","Kurse"],["geld","Markt & Geld"]],ana:[["ant","Anteile"],["chk","Check"],["ret","Rendite"],["nar","Narrative"]],jrn:[["pnl","Gewinn"],["rd","Rendite"],["tax","Steuer"],["earn","Earn"]],plan:[["buy","Nachkauf"],["pm","Preise"],["sim","Szenario"],["ziel","Ziele"],["mark","Marken"]]};
 let SUB={mkt:"rad",ana:"chk",plan:"buy",jrn:"pnl"};try{const s=JSON.parse(sessionStorage.getItem("depot-sub")||"{}");["mkt","ana","plan","jrn"].forEach(v=>{if(s&&SUBS[v].some(x=>x[0]===s[v]))SUB[v]=s[v]})}catch(e){}
 function applySub(){["mkt","ana","plan","jrn"].forEach(v=>{$(v+"Sub").innerHTML=chipsH(SUBS[v],SUB[v],"sub");document.querySelectorAll(`[data-v="${v}"][data-s]`).forEach(el=>el.classList.toggle("soff",el.dataset.s!==SUB[v]))})}
 ["mkt","ana","plan","jrn"].forEach(v=>$(v+"Sub").addEventListener("click",e=>{const b=e.target.closest("[data-sub]");if(!b)return;SUB[v]=b.dataset.sub;try{sessionStorage.setItem("depot-sub",JSON.stringify(SUB))}catch(e){}applySub();window.scrollTo(0,0);if(v==="mkt")renderMarket();drawViz()}));
@@ -1312,7 +1334,7 @@ $("alr").addEventListener("click",()=>{SUB.plan="mark";setView("plan");applySub(
 function drawViz(){if(!D.length)return;if(D[0].sc===undefined)calc();const v=document.body.dataset.view;drawMk();drawMeta();drawLage();
  if(v==="home"){drawMst();drawTM()}
  if(v==="mkt")mktViz();
- if(v==="jrn"){const s=SUB.jrn;if(s==="pnl")drawJr();if(s==="tax")drawTax();if(s==="earn")drawEarn()}if(v==="ana"){const s=SUB.ana;if(s==="ant")drawAnt();if(s==="chk"){drawCk();drawSW()}if(s==="ret"){drawCmp();drawCtb();drawDrift();drawRisk();drawHM()}if(s==="nar"){drawNar();drawMy()}}
+ if(v==="jrn"){const s=SUB.jrn;if(s==="pnl")drawJr();if(s==="tax")drawTax();if(s==="earn")drawEarn();if(s==="rd")drawRd()}if(v==="ana"){const s=SUB.ana;if(s==="ant")drawAnt();if(s==="chk"){drawCk();drawSW()}if(s==="ret"){drawCmp();drawCtb();drawDrift();drawRisk();drawHM()}if(s==="nar"){drawNar();drawMy()}}
  if(v==="plan"){const s=SUB.plan;if(s==="buy")drawBuy();if(s==="pm")drawPM();if(s==="sim"){drawSim();drawSz()}if(s==="ziel")drawTg()}}
 let rzT=0;window.addEventListener("resize",()=>{clearTimeout(rzT);rzT=setTimeout(drawViz,150)});
 /* ===== v9: Marktleiste, weitere Charts, Version, Backup ===== */
@@ -1327,7 +1349,7 @@ function autoSync(){if(!S.auto||document.hidden||!D.length||S.bgOff)return;const
 $("autoCb").checked=!!S.auto;$("autoCb").addEventListener("change",e=>{S.auto=e.target.checked;save();if(S.auto)autoSync()});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(autoSync,600)});setInterval(autoSync,60e3);setTimeout(autoSync,1200);
 $("wdBtn").addEventListener("click",async()=>{const txt=JSON.stringify({app:"depot-widget",at:new Date().toISOString(),coins:D.map(d=>[d.t,d.id,d.q])});try{await navigator.clipboard.writeText(txt);dmsg("Für das Widget kopiert. Jetzt Scriptable öffnen und das Widget-Skript einmal starten.")}catch(e){$("box").value=txt;$("box").focus();$("box").select();dmsg("Text steht im Feld – bitte kopieren, dann Scriptable öffnen und das Skript starten.")}});
-const VER="29",VERD="29.11.2026";
+const VER="31",VERD="29.11.2026";
 function drawMv(pass){const P=[["1","24 h",8],["7","7 T",20],["30","30 T",40],["90","90 T",60]],cur=P.find(p=>p[0]===UI.mp)||P[0],N=+cur[0];
  $("srt").innerHTML=P.map(f=>`<button type="button" class="chip" data-s="${f[0]}" aria-pressed="${cur[0]===f[0]}">${f[1]}</button>`).join("");$("qnote").hidden=true;
  const rows=D.filter(pass).map(d=>{const r=retN(d,N);return{d,r,e:r!==null&&isFinite(r)&&r>-100?d.v-d.v/(1+r/100):0}}),tot=rows.reduce((a,x)=>a+x.e,0),ok=rows.filter(x=>x.r!==null&&isFinite(x.r)),up=ok.filter(x=>x.r>=0).sort((a,b)=>b.r-a.r),dn=ok.filter(x=>x.r<0).sort((a,b)=>a.r-b.r),no=rows.filter(x=>x.r===null||!isFinite(x.r)),srt=ok.map(x=>x.r).sort((a,b)=>a-b),med=srt.length?(srt[Math.floor((srt.length-1)/2)]+srt[Math.ceil((srt.length-1)/2)])/2:null,bt=btcRet(N);
@@ -1686,12 +1708,59 @@ function wsBuild(){if(!JR||!JR.tx||!JR.tx.length)return null;const tx=JR.tx,toda
    else{while(j<pts.length-1&&pts[j+1][0]<=k)j++;const a=pts[j],b=pts[j+1];if(k<=a[0]||!b)p=a[1];else{const w=(k-a[0])/((b[0]-a[0])||1);p=Math.exp(Math.log(a[1])*(1-w)+Math.log(b[1])*w)}}
    const v=Math.max(0,q[k])*p;val[k]+=v;if(isx)ex[k]+=v}});
  let ci=0,cl=0;const pts=[],ip=[];let xs=-1;for(let k=0;k<n;k++){ci+=inv[k];cl+=loan[k];const v=val[k]-cl,t=k===n-1?Date.now():(k+d0)*864e5+432e5;pts.push({t,v});ip.push({t,v:ci});if(xs<0&&val[k]>0&&ex[k]/val[k]>=.8)xs=k}
- WSK=key;WSC={pts,inv:ip,xs,d0,n,exN:Object.keys(Q).filter(t=>PH[t]&&PH[t].p&&PH[t].p.length).length};return WSC}
+ WSK=key;WSC={fl:inv,pts,inv:ip,xs,d0,n,exN:Object.keys(Q).filter(t=>PH[t]&&PH[t].p&&PH[t].p.length).length};return WSC}
 const chartPts0=chartPts;
-chartPts=function(mode){const w=mode==="all"||mode==="30"||mode==="90"||mode==="365"?wsBuild():null;if(!w)return mode==="all"?{pts:null,note:"Der Gesamtverlauf braucht das Kaufjournal."}:chartPts0(mode);
+chartPts=function(mode){if(mode==="1d"){const N=25,o=new Array(N).fill(0);let any=false;D.forEach(d=>{const sp=S.spark[d.t];if(sp&&sp.length>14){any=true;const a=Math.round((sp.length-1)*6/7),L=sp.length-1-a;for(let i=0;i<N;i++)o[i]+=d.q*sp[a+Math.round(i*L/(N-1))]*S.fx}else for(let i=0;i<N;i++)o[i]+=d.v});if(!any)return{pts:null,note:"Die Tagesansicht erscheint nach dem ersten Sync."};const now=Date.now(),T=D.reduce((a,d)=>a+d.v,0);o[N-1]=T;return{pts:o.map((v,i)=>({t:now-(N-1-i)/(N-1)*864e5,v})),lab:"in 24 Stunden",note:"Letzte 24 Stunden in Stundenschritten: heutige Mengen mal Stundenkurse. Stand ist der letzte Sync; Käufe von heute sind nicht herausgerechnet."}}
+ const w=mode==="all"||mode==="30"||mode==="90"||mode==="365"?wsBuild():null;if(!w)return mode==="all"?{pts:null,note:"Der Gesamtverlauf braucht das Kaufjournal."}:chartPts0(mode);
  const N=mode==="all"?w.n:Math.min(w.n,+mode+1),a=w.n-N,pts=w.pts.slice(a),inv=w.inv.slice(a),l=pts[pts.length-1].v,iv=inv[inv.length-1].v,m=v=>S.hide?"••••":eur(v,0);
  return{pts,inv,xs:w.xs>a?w.pts[w.xs].t:null,lab:mode==="all"?"seit dem ersten Kauf":mode==="365"?"in 1 Jahr":"in "+mode+" Tagen",ext:" · netto eingezahlt "+m(iv)+" · Ergebnis "+(S.hide?"••••":sg(l-iv,0)+" €"),
   note:"Echter Verlauf aus dem Journal: Menge je Tag mal Tageskurs in Euro, Käufe, Verkäufe und Erträge sind enthalten. Tageskurse von CoinGecko gibt es für "+w.exN+" Coins und höchstens ein Jahr zurück; davor und für nicht mehr gehaltene Coins ist der Kurs zwischen deinen eigenen Käufen und Verkäufen interpoliert"+(w.xs>0?" (links der senkrechten Marke)":"")+". Gestrichelt: netto eingezahltes Geld. Mengen stammen aus dem Journal, nicht aus der Positionsliste."}};
+/* ===== v31: Einstand, Steuerstatus je Coin, echte Rendite, BTC-Vergleich ===== */
+const BTC0=[[19838,59888],[19858,56513],[19875,62157],[19889,61593],[19905,58371],[19919,55677],[19936,59872],[19950,53531],[19967,53378],[19981,54128],[19997,57264],[20011,60687],[20028,64560],[20042,82842],[20058,91487],[20072,96465],[20089,90228],[20103,93780],[20120,98818],[20134,92957],[20148,81243],[20162,76907],[20179,76449],[20193,74891],[20209,83381],[20223,92516],[20240,92190],[20254,91310],[20270,90758],[20284,103249],[20301,99836],[20315,101144],[20332,92361],[20346,97990],[20362,97216],[20376,97085],[20393,94507],[20407,81539],[20423,77843],[20437,75022]];
+function btcAt(day){const bh=MK.btcH||[];if(bh.length&&day>=bh[0][0]){let lo=0,hi=bh.length-1;while(lo<hi){const m=(lo+hi+1)>>1;if(bh[m][0]<=day)lo=m;else hi=m-1}return bh[lo][1]}
+ const p=bh.length?BTC0.filter(x=>x[0]<bh[0][0]).concat([bh[0]]):BTC0;if(day<=p[0][0])return p[0][1];for(let i=1;i<p.length;i++)if(day<=p[i][0]){const a=p[i-1],b=p[i],w=(day-a[0])/(b[0]-a[0]);return Math.exp(Math.log(a[1])*(1-w)+Math.log(b[1])*w)}return p[p.length-1][1]}
+function jrLots(){if(!JR||!JR.tx)return{};const L={};JR.tx.forEach(r=>{const[ts,ty,t,q,e,f]=r,l=L[t]||(L[t]=[]);if(ty==="buy")l.push({ts,q,c:e===null?null:e+f});else if(ty==="earn")l.push({ts,q,c:e===null?0:e});else if(ty==="in")l.push({ts,q,c:e});else if(ty==="sell"||ty==="out"||ty==="fee"){let need=q;while(need>1e-12&&l.length){const a=l[0],x=Math.min(a.q,need);if(a.c!==null)a.c-=a.c*x/a.q;a.q-=x;need-=x;if(a.q<=1e-12)l.shift()}}});return L}
+let JLC=null,JLK="";const jLots=()=>{const k=JR&&JR.tx?JR.tx.length+"|"+JR.tx[JR.tx.length-1][0]:"";if(k!==JLK){JLK=k;JLC=jrLots()}return JLC||{}};
+function coinChart(d,avg){const h=PH[d.t];if(!h||!h.p||h.p.length<30)return"";const W=340,H=130,pl=4,pr=4,pt=8,pb=18,p=h.p,n=p.length,vals=p.filter(x=>x>0).concat(avg>0?[avg]:[],[d.p]),mn=Math.min(...vals),mx=Math.max(...vals),x=i=>pl+i/(n-1)*(W-pl-pr),y=v=>pt+(mx-v)/((mx-mn)||1)*(H-pt-pb);
+ let g=`<polyline points="${p.map((v,i)=>v>0?x(i).toFixed(1)+","+y(v).toFixed(1):"").filter(Boolean).join(" ")}" fill="none" stroke="var(--mut)" stroke-width="1.5" stroke-linejoin="round"/>`;
+ if(avg>0)g+=`<line x1="${pl}" x2="${W-pr}" y1="${y(avg).toFixed(1)}" y2="${y(avg).toFixed(1)}" stroke="var(--e1)" stroke-width="1.2" stroke-dasharray="4 3"/>`;
+ let nb=0,ns=0;(JR.tx||[]).forEach(r=>{if(r[2]!==d.t||(r[1]!=="buy"&&r[1]!=="sell")||!(r[4]>0)||!(r[3]>0))return;const i=Math.floor(r[0]/86400)-h.d0;if(i<0||i>=n)return;const b=r[1]==="buy";b?nb++:ns++;g+=`<circle cx="${x(i).toFixed(1)}" cy="${y(Math.max(mn,Math.min(mx,r[4]/r[3]))).toFixed(1)}" r="4" fill="${b?"#34C759":"#FF3B30"}" stroke="var(--card)" stroke-width="1.5"/>`});
+ const dl=i=>new Date((h.d0+i)*864e5).toLocaleDateString("de-DE",{month:"short",year:"2-digit"});g+=`<text x="${pl}" y="${H-4}" font-size="9" fill="var(--mut)">${dl(0)}</text><text x="${W-pr}" y="${H-4}" font-size="9" text-anchor="end" fill="var(--mut)">heute</text>`;
+ return`<div class="cl" style="margin:12px 0 4px">Kurs 1 Jahr mit deinen Käufen und Verkäufen</div><svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block" role="img" aria-label="Kursverlauf mit Käufen und Verkäufen">${g}</svg><div class="elg"><span><i style="background:#34C759;border-radius:50%"></i>Kauf (${nb})</span><span><i style="background:#FF3B30;border-radius:50%"></i>Verkauf (${ns})</span>${avg>0?'<span><i style="background:var(--e1);height:2px;border-radius:0;vertical-align:middle"></i>Einstand</span>':""}</div>`}
+sheetHTML=function(d){const h=sheetHTML1(d);if(!JR||!JR.tx)return h;const c=(JC||(JC=jrCalc()))[d.t];if(!c||!(c.q>1e-9))return h;const avg=c.unk||!(c.cost>0)?null:c.cost/c.q,m=(v,k=0)=>S.hide?"••••":eur(v,k),Q=x=>S.hide?"••••":qty(x),now=Date.now()/1000,Yr=365*86400,lots=(jLots()[d.t]||[]).filter(l=>l.q>1e-9),df=t=>new Date(t*1000).toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit",year:"2-digit"});
+ let qF=0,cF=0,qS=0,cS=0,uS=false;lots.forEach(l=>{if(now-l.ts>=Yr){qF+=l.q;cF+=l.c||0}else{qS+=l.q;cS+=l.c||0;if(l.c===null)uS=true}});const qT=qF+qS,pf=qT>0?qF/qT*100:0,gF=qF*d.p-cF,gS=qS*d.p-cS;
+ const up=[];lots.filter(l=>now-l.ts<Yr).forEach(l=>{const day=Math.floor((l.ts+Yr)/86400),u=up.length&&up[up.length-1].day===day?up[up.length-1]:null;if(u)u.q+=l.q;else up.push({day,q:l.q})});const big=up.filter(u=>u.q*d.p>=1||up.length<=6),last=up.length?up[up.length-1].day:null;let cum=qF;
+ const rows=big.slice(0,6).map(u=>{cum+=u.q;const left=Math.ceil(u.day-now/86400);return`<div class="cr"><span>ab ${df(u.day*86400)}<small>in ${left} ${left===1?"Tag":"Tagen"}</small></span><span>+${Q(u.q)}<small>dann ${qT>0?Math.round(cum/qT*100):0} % der Position</small></span></div>`}).join("");
+ const dq=Math.abs(c.q-d.q)>Math.max(c.q,d.q)*.02;
+ const blk=`<div class="lgb"><div class="cl" style="margin:0 0 4px">Einstand</div>
+<div class="cr" style="border-top:0"><span>Einstand je Stück (Break-even)</span><span>${avg===null?"unbekannt":prc(avg)}<small>Kurs heute ${prc(d.p)}</small></span></div>
+${avg!==null?`<div class="cr"><span>Abstand zum Einstand</span><span class="${cls(d.p-avg)}">${sg((d.p/avg-1)*100)} %<small>${d.p<avg?"Kurs müsste um "+sg((avg/d.p-1)*100)+" % steigen":"im Plus"}</small></span></div>`:""}
+<div class="cr"><span>Einstand gesamt</span><span>${c.unk?"unbekannt":m(c.cost)}</span></div>
+${c.open!==null?`<div class="cr"><span>Offener Gewinn/Verlust</span><span class="${cls(c.open)}">${S.hide?"••••":sg(c.open,0)+" €"}</span></div>`:""}
+${coinChart(d,avg)}
+<div class="cl" style="margin:14px 0 6px">Steuerstatus der Position</div>
+<div class="txb"><i style="width:${pf.toFixed(1)}%"></i></div>
+<div class="cr" style="border-top:0"><span><b>Über 1 Jahr gehalten</b><small>Jahresfrist abgelaufen</small></span><span><b>${Q(qF)}</b><small>${Math.round(pf)} % · Wert ${m(qF*d.p)}${qF>0?" · offen "+(S.hide?"••••":sg(gF,0)+" €"):""}</small></span></div>
+<div class="cr"><span>Unter 1 Jahr gehalten<small>zählt bei Verkauf zur 1.000-€-Grenze</small></span><span>${Q(qS)}<small>Wert ${m(qS*d.p)}${qS>0&&!uS?" · offen "+(S.hide?"••••":sg(gS,0)+" €"):""}</small></span></div>
+${rows?`<div class="cl" style="margin:10px 0 0">Wann mehr dazukommt</div>${rows}${big.length>6||up.length>big.length?`<div class="sub" style="margin-top:6px">… weitere ${up.length-Math.min(6,big.length)} Tranchen</div>`:""}`:""}
+${last?`<div class="cr"><span>Ganze Position über 1 Jahr</span><span>ab ${df(last*86400)}</span></div>`:qT>0?`<div class="cr"><span>Ganze Position</span><span>über 1 Jahr gehalten</span></div>`:""}
+<div class="lgw" style="margin-top:8px">Rechengrundlage aus dem Journal, keine Steuerberatung. Es gilt „zuerst gekauft, zuerst verkauft“: Ein Verkauf verbraucht zuerst die ältesten Stücke.${dq?" Die Menge im Journal ("+Q(c.q)+") weicht von der Positionsliste ("+Q(d.q)+") ab.":""}</div></div>`,i=h.indexOf('<div class="sg">');return i<0?h+blk:h.slice(0,i)+blk+h.slice(i)};
+/* Rendite */
+function rdCalc(){const w=wsBuild();if(!w||!w.fl)return null;const n=w.n,V=w.pts.map(p=>p.v),fl=w.fl,tw=new Float64Array(n),bu=new Float64Array(n),bv=new Float64Array(n);let idx=1,u=0;
+ for(let k=0;k<n;k++){if(k>0&&V[k-1]>1){const r=(V[k]-fl[k])/V[k-1];if(r>0&&isFinite(r))idx*=r}tw[k]=idx;const bp=k===n-1&&MK.btcH&&MK.btcH.length?MK.btcH[MK.btcH.length-1][1]:btcAt(w.d0+k);if(fl[k])u+=fl[k]/bp;bu[k]=u;bv[k]=u*bp}
+ const irr=()=>{const f=r=>{let s=0;for(let k=0;k<n;k++)if(fl[k])s-=fl[k]*Math.pow(1+r,(n-1-k)/365);return s+V[n-1]};let lo=-.99,hi=10;if(f(lo)*f(hi)>0)return null;for(let i=0;i<80;i++){const m=(lo+hi)/2;if(f(m)>0)lo=m;else hi=m}return(lo+hi)/2};
+ const per=N=>{const a=Math.max(0,n-1-N);if(!(tw[a]>0))return null;const b0=btcAt(w.d0+a),b1=MK.btcH&&MK.btcH.length?MK.btcH[MK.btcH.length-1][1]:btcAt(w.d0+n-1);return{d:(tw[n-1]/tw[a]-1)*100,b:(b1/b0-1)*100}};
+ return{w,V,bv,inv:w.inv.map(p=>p.v),irr:irr(),per,n}}
+function drawRd(){const has=JR&&JR.tx&&JR.tx.length>1,R=has?rdCalc():null;$("rdEmpty").hidden=!!R;$("rdBox").hidden=!R;if(!R)return;const n=R.n,m=(v,d=0)=>S.hide?"••••":eur(v,d),sm=v=>S.hide?"••••":sg(v,0)+" €",pp=v=>v===null||!isFinite(v)?"–":sg(v,1)+" %",Vn=R.V[n-1],In=R.inv[n-1],Bn=R.bv[n-1],all=R.per(n-1);
+ $("rdKp").innerHTML=[["Netto eingezahlt",m(In),"Käufe gegen Euro minus Verkäufe gegen Euro"],["Wert heute (Journal-Mengen)",m(Vn),"Ergebnis "+sm(Vn-In)],["Rendite auf dein Geld p. a.",R.irr===null?"–":pp(R.irr*100),"geldgewichtet: berücksichtigt, wann du wie viel eingezahlt hast",R.irr],["Dasselbe Geld in Bitcoin",m(Bn),"Unterschied zum Depot "+sm(Vn-Bn),Vn-Bn]].map(k=>`<div class="k"><div class="l">${k[0]}</div><div class="v ${k[3]===undefined||k[3]===null?"":cls(k[3])}">${k[1]}</div><div class="x">${k[2]}</div></div>`).join("");
+ const W=340,H=180,pl=38,pr=6,pt=8,pb=20,mx0=Math.max(...R.V,...R.bv,...R.inv,1),stp=Math.pow(10,Math.floor(Math.log10(mx0))),nice=[1,2,2.5,5,10].map(k=>k*stp).find(k=>k*4>=mx0)||stp*10,mx=nice*4,x=k=>pl+k/(n-1)*(W-pl-pr),y=v=>pt+(mx-Math.max(0,v))/mx*(H-pt-pb),st=Math.max(1,Math.floor(n/170)),ln=a=>{let s="";for(let k=0;k<n;k+=st)s+=x(k).toFixed(1)+","+y(a[k]).toFixed(1)+" ";return s+x(n-1).toFixed(1)+","+y(a[n-1]).toFixed(1)};
+ let g="";for(let i=0;i<=4;i++){const v=nice*i;g+=`<line x1="${pl}" x2="${W-pr}" y1="${y(v)}" y2="${y(v)}" stroke="var(--ln)" stroke-width=".5"/><text x="${pl-4}" y="${y(v)+3}" text-anchor="end" font-size="9" fill="var(--mut)">${S.hide?"":v>=1000?(v/1000).toLocaleString("de-DE")+"k":v}</text>`}
+ [0,1,2,3].forEach(i=>{const k=Math.round((n-1)*i/3);g+=`<text x="${x(k).toFixed(1)}" y="${H-6}" text-anchor="${i===0?"start":i===3?"end":"middle"}" font-size="9" fill="var(--mut)">${new Date((R.w.d0+k)*864e5).toLocaleDateString("de-DE",{month:"short",year:"2-digit"})}</text>`});
+ g+=`<polyline points="${ln(R.inv)}" fill="none" stroke="var(--mut)" stroke-width="1.5" stroke-dasharray="4 3"/><polyline points="${ln(R.bv)}" fill="none" stroke="var(--e2)" stroke-width="2" stroke-linejoin="round"/><polyline points="${ln(R.V)}" fill="none" stroke="var(--e1)" stroke-width="2" stroke-linejoin="round"/>`;
+ if(R.w.xs>0)g+=`<line x1="${x(R.w.xs).toFixed(1)}" x2="${x(R.w.xs).toFixed(1)}" y1="${pt}" y2="${H-pb}" stroke="var(--mut)" stroke-width="1" stroke-dasharray="1 3"/>`;
+ $("rdC").innerHTML=g;$("rdLeg").innerHTML=`<span><i style="background:var(--e1)"></i>Depot ${m(Vn)}</span><span><i style="background:var(--e2)"></i>Bitcoin-Vergleich ${m(Bn)}</span><span>- - eingezahlt ${m(In)}</span>`;
+ const rows=[[7,"7 Tage"],[30,"30 Tage"],[90,"90 Tage"],[365,"1 Jahr"],[n-1,"Gesamt"]].filter(r=>r[0]<=n-1).map(r=>{const p=R.per(r[0]);return p?`<div class="jr" style="pointer-events:none"><b>${r[1]}</b><span class="${cls(p.d)}">${pp(p.d)}</span><span class="${cls(p.b)}">${pp(p.b)}</span><span class="${cls(p.d-p.b)}">${sg(p.d-p.b,1)}</span></div>`:""}).join("");
+ $("rdPer").innerHTML=`<div class="jh"><span>Zeitraum</span><span>Depot</span><span>Bitcoin</span><span>Abstand</span></div>`+rows}
 applySub();
 render();bgRender();
 {let v="home";try{v=sessionStorage.getItem("depot-view")||"home"}catch(e){}setView(D.length?v:"home")}
