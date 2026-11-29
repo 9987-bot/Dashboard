@@ -275,6 +275,7 @@ html{min-height:calc(100% + env(safe-area-inset-top))}
 <button type="button" class="alr" id="lag" data-v="home" style="background:color-mix(in srgb,#FF3B30 14%,transparent)" hidden></button>
 <button type="button" class="alr" id="tb" data-v="home" style="background:var(--card);font-weight:500" hidden></button>
 <button type="button" class="upd" id="upd" hidden>Neue Version geladen – antippen zum Neustart</button>
+<button type="button" class="upd" id="jwarn" data-v="home" hidden></button>
 <section id="empty" hidden><h2>Noch keine Bestände</h2><p style="margin:0 0 8px">Die App enthält keine Mengen. Importiere über das Zahnrad oben rechts einmal deine Datei depot.json. Sie bleibt nur auf diesem Gerät.</p><button class="btn" id="goData" type="button">Zu „Daten“</button></section>
 <div id="main">
 <section style="margin-top:12px" data-v="home">
@@ -533,7 +534,9 @@ html{min-height:calc(100% + env(safe-area-inset-top))}
 <p class="note">Der farbige Balken ist dein Ist-Gewicht, der Strich dein Ziel. Die Ziele legst du selbst fest; vorbelegt sind die gerundeten Ist-Werte.</p>
 </section>
 <section id="sz" data-v="plan" data-s="sim">
-<h2>Wenn Bitcoin sich bewegt</h2>
+<h2 id="szH">Wenn Bitcoin sich bewegt</h2>
+<div class="chips seg" id="szMode" style="margin-bottom:12px"></div>
+<div id="szBtc">
 <div id="szD"></div>
 <div id="szB" style="margin-top:10px"></div>
 <div id="szR"></div>
@@ -542,6 +545,16 @@ html{min-height:calc(100% + env(safe-area-inset-top))}
 <div id="szE"></div>
 <div class="acts2"><button class="btn" type="button" id="szRst">Zurücksetzen</button></div>
 <p class="note" id="szN"></p>
+</div>
+<div id="szEth" hidden>
+<div id="szeD"></div>
+<div id="szeB" style="margin-top:10px"></div>
+<div id="szeR"></div>
+<div id="szeT"></div>
+<div class="cl" style="margin-top:16px">Phasen der letzten zwölf Monate, in denen Ethereum Bitcoin schlug (30 Tage)</div>
+<div id="szeE"></div>
+<p class="note" id="szN2"></p>
+</div>
 </section>
 <section id="mk" data-v="plan" data-s="mark">
 <h2>Kursmarken</h2>
@@ -920,13 +933,13 @@ function renderCheck(T){const srt=D.slice().sort((a,b)=>b.v-a.v),sum=f=>D.filter
  if(smN>=12)bad.push([2,"Viele Kleinstpositionen",smN+" Coins",smN+" Positionen unter 1 % machen zusammen nur "+pc(smS)+" aus. Sie bewegen das Depot auch bei starken Kursgewinnen kaum."]);
  if(srt[0].sh>12||top5>50)bad.push([2,"Klumpenrisiko",pc(top5),"Die fünf größten Positionen machen "+pc(top5)+" aus, die größte ("+srt[0].t+") "+pc(srt[0].sh)+"."]);else good.push(["Kein Klumpenrisiko",pc(top5),"Top 5 bei "+pc(top5)+", größte Position "+srt[0].t+" mit "+pc(srt[0].sh)+". Rechnerisch wirkt das Depot wie "+Math.round(neff)+" gleich große Positionen."]);
  if(fl>=10)bad.push([2,"Positionen mit dokumentierten Risiken",pc(fl),"Betroffen: "+nm(D.filter(d=>!!d.sc.fl).sort((a,b)=>b.v-a.v).slice(0,5))+". Details stehen im jeweiligen Coin-Blatt."]);
- if(vs){if(vs.df<=-10)bad.push([3,"Depot läuft Bitcoin hinterher",sg(vs.df)+" Pkt.","In 90 Tagen Depot "+sg(vs.pr)+" %, Bitcoin "+sg(vs.br)+" % (Rückrechnung mit heutigen Mengen)."]);else if(vs.df>=10)good.push(["Depot schlägt Bitcoin",sg(vs.df)+" Pkt.","In 90 Tagen Depot "+sg(vs.pr)+" %, Bitcoin "+sg(vs.br)+" %."]);else bad.push([1,"Depot etwa gleichauf mit Bitcoin",sg(vs.df)+" Pkt.","In 90 Tagen Depot "+sg(vs.pr)+" %, Bitcoin "+sg(vs.br)+" %. Das Mehrrisiko der Altcoins wurde in diesem Zeitraum nicht belohnt."])}
+ if(vs){if(vs.df<=-10)bad.push([3,"Depot läuft Bitcoin hinterher",sg(vs.df)+" Pkt.","In 90 Tagen Depot "+sg(vs.pr)+" %, Bitcoin "+sg(vs.br)+" % ("+HSL()+")."]);else if(vs.df>=10)good.push(["Depot schlägt Bitcoin",sg(vs.df)+" Pkt.","In 90 Tagen Depot "+sg(vs.pr)+" %, Bitcoin "+sg(vs.br)+" %."]);else bad.push([1,"Depot etwa gleichauf mit Bitcoin",sg(vs.df)+" Pkt.","In 90 Tagen Depot "+sg(vs.pr)+" %, Bitcoin "+sg(vs.br)+" %. Das Mehrrisiko der Altcoins wurde in diesem Zeitraum nicht belohnt."])}
  if(dd!==null&&dd<=-40)bad.push([1,"Weit unter dem Jahreshoch",sg(dd,0)+" %","Mit heutigen Mengen läge das Depot "+sg(dd,0)+" % unter seinem Hoch der letzten 12 Monate."]);
  if(core>=45)good.push(["Klare Ausrichtung",pc(core),"Knapp die Hälfte oder mehr liegt im Kernnarrativ."]);else bad.push([1,"Kernnarrativ unter der Hälfte",pc(core),"Der Rest verteilt sich auf andere Themen."]);
  bad.sort((a,b)=>b[0]-a[0]);const cr=bad.filter(x=>x[0]===3).length;
  $("ckHead").textContent=cr>=3?"Deutlicher Umbaubedarf":cr>=1?"Solide Basis mit klaren Schwachstellen":bad.filter(x=>x[0]===2).length>=3?"Ordentlich, aber mit Baustellen":"Gut aufgestellt";
  $("ckSub").textContent=cr+" kritische und "+bad.filter(x=>x[0]===2).length+" mittlere Punkte, "+good.length+" Stärken.";
- const kp=[["Top 5",pc(top5),"Konzentration"],["Wirksame Positionen",Math.round(neff),"von "+D.length],["Gegen Bitcoin 90 T",vs?`<span class="${cls(vs.df)}">${sg(vs.df)} Pkt.</span>`:"–",vs?"Rückrechnung":"Historie fehlt noch"]];
+ const kp=[["Top 5",pc(top5),"Konzentration"],["Wirksame Positionen",Math.round(neff),"von "+D.length],["Gegen Bitcoin 90 T",vs?`<span class="${cls(vs.df)}">${sg(vs.df)} Pkt.</span>`:"–",vs?HSK():"Historie fehlt noch"]];
  $("ckKp").innerHTML=kp.map(k=>`<div class="k"><div class="l">${k[0]}</div><div class="v num">${k[1]}</div><div class="s">${k[2]}</div></div>`).join("");
  const CC=["","#8E8E93","#FF9F0A","#FF3B30"],CL=["","Hinweis","mittel","kritisch"];
  $("ckBad").innerHTML=bad.length?bad.map(x=>`<div class="sig"><i style="background:${CC[x[0]]}"></i><b>${x[1]}</b><span class="sv">${x[2]}<em>${CL[x[0]]}</em></span><small>${x[3]}</small></div>`).join(""):'<div class="sub">Keine Schwächen nach diesen Regeln.</div>';
@@ -992,7 +1005,7 @@ function signals(){const o=[],G=MK.global,now=Date.now(),no="Noch keine Daten, n
  {let st=0,sc=null,val="–",txt=no;if(e&&e.length>32){const l=e[e.length-1][1],p=e[e.length-31][1],ch=(l/p-1)*100,ma=e.slice(-200).reduce((a,x)=>a+x[1],0)/Math.min(200,e.length);val=l.toLocaleString("de-DE",{minimumFractionDigits:4,maximumFractionDigits:4});st=ch>=5?1:ch<=-5?3:2;sc=50+ch/10*50;txt=sg(ch)+" % in 30 Tagen, "+(l>=ma?"über":"unter")+" dem 200-Tage-Schnitt."}o.push(["ETH gegen BTC 30 T",val,st,txt,sc,"t"])}
  {let st=0,sc=null,val="–",txt=no;const b=MK.stab;if(b&&b.tot>0&&b.d30>0){const ch=(b.tot/b.d30-1)*100;val=(b.tot/1e9).toLocaleString("de-DE",{maximumFractionDigits:1})+" Mrd. $";st=ch>=2?1:ch<=-1?3:2;sc=50+ch/4*50;txt=sg(ch)+" % in 30 Tagen (alle Dollar-Stablecoins, DefiLlama). Wachstum heißt frisches Geld im Markt."}o.push(["Stablecoin-Menge",val,st,txt,sc,"t"])}
  {let st=0,sc=null,val="–",txt=no;if(br&&br.n){const sh=br.win/br.n*100;val=pc(sh,0);st=sh>=75?1:sh<=25?3:2;sc=sh;txt=br.win+" von "+br.n+" großen Altcoins liefen in 30 Tagen besser als Bitcoin ("+sg(br.btc)+" %)."}o.push(["Altcoin-Breite 30 T",val,st,txt,sc,"t"])}
- {let st=0,sc=null,val="–",txt="Braucht die Kurshistorie deines Depots und von Bitcoin.";const hs=hSeries(30);if(hs&&bh&&bh.length>31){const T=hs.pts[hs.pts.length-1].v,pr=(T/hs.pts[0].v-1)*100,b=(bh[bh.length-1][1]/bh[bh.length-31][1]-1)*100,df=pr-b;val=sg(df)+" Pkt.";st=df>=5?1:df<=-5?3:2;sc=50+df/10*50;txt="Depot "+sg(pr)+" %, Bitcoin "+sg(b)+" % in 30 Tagen (Rückrechnung mit heutigen Mengen)."}o.push(["Depot gegen Bitcoin",val,st,txt,sc,"d"])}
+ {let st=0,sc=null,val="–",txt="Braucht die Kurshistorie deines Depots und von Bitcoin.";const hs=hSeries(30);if(hs&&bh&&bh.length>31){const T=hs.pts[hs.pts.length-1].v,pr=(T/hs.pts[0].v-1)*100,b=(bh[bh.length-1][1]/bh[bh.length-31][1]-1)*100,df=pr-b;val=sg(df)+" Pkt.";st=df>=5?1:df<=-5?3:2;sc=50+df/10*50;txt="Depot "+sg(pr)+" %, Bitcoin "+sg(b)+" % in 30 Tagen ("+HSL()+")."}o.push(["Depot gegen Bitcoin",val,st,txt,sc,"d"])}
  {let st=0,sc=null,val="–",txt=no;if(bh&&bh.length>=200){const l=bh[bh.length-1][1],ma=bh.slice(-200).reduce((a,x)=>a+x[1],0)/200,d=(l/ma-1)*100;val=sg(d)+" %";st=d>=5?1:d<=-5?3:2;sc=50+d/20*50;txt="Bitcoin gegenüber seinem 200-Tage-Schnitt. Annahme des Modells: Altcoins laufen selten dauerhaft gegen einen schwachen Bitcoin."}o.push(["Bitcoin-Trend",val,st,txt,sc,"u"])}
  {let st=0,sc=null,val="–",txt=no;if(br&&br.n200){const sh=br.w200/br.n200*100;val=pc(sh,0);st=sh>=75?1:sh<=25?3:2;sc=sh;txt=br.w200+" von "+br.n200+" großen Altcoins liefen in 200 Tagen besser als Bitcoin ("+sg(br.b200)+" %)."}o.push(["Altcoin-Breite 200 T",val,st,txt,sc,"u"])}
  return o}
@@ -1206,7 +1219,7 @@ function drawCmp(){if(!vis("cpC"))return;$("cpR").innerHTML=chipsH([["30","30 T"
  if(!ser){$("cpC").innerHTML="";$("cpInfo").innerHTML='<span class="sub">Die Kurshistorie lädt noch.</span>';$("cpLg").innerHTML="";$("ddC").innerHTML="";$("ddInfo").textContent="";return}
  const rest=()=>ser.map(q=>`<span class="lgi"><i style="background:${q.col}"></i>${q.n} <b class="${cls(q.pts[q.pts.length-1].v-100)}">${sg(q.pts[q.pts.length-1].v-100)} %</b></span>`).join("");
  plotL("cpC",ser,v=>v.toLocaleString("de-DE",{maximumFractionDigits:0}),{base:100,ticks:4,G:34,info:"cpInfo",rest,read:(T,vals)=>`<span class="sub">${new Date(T).toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit",year:"2-digit"})}</span> `+vals.map((v,i)=>`<span class="lgi"><i style="background:${ser[i].col}"></i>${v[0]} <b>${sg(v[1]-100)} %</b></span>`).join("")});
- $("cpInfo").innerHTML=rest();$("cpLg").textContent="Start = 100. Depot als Rückrechnung mit heutigen Mengen, alles in Euro.";
+ $("cpInfo").innerHTML=rest();$("cpLg").textContent="Start = 100. Depot: "+HSL()+", alles in Euro.";
  const hs=hSeries(N);let mx=0,mt=0;const dd=hs.pts.map(p=>{if(p.v>mx){mx=p.v;mt=p.t}return{t:p.t,v:(p.v/mx-1)*100}}),lo=dd.reduce((a,p)=>p.v<a.v?p:a,dd[0]),cur=dd[dd.length-1];
  plotL("ddC",[{n:"Rückgang",col:"#FF3B30",area:"top",pts:dd}],v=>v.toLocaleString("de-DE",{maximumFractionDigits:0})+" %",{zero:"top",G:34});
  $("ddInfo").innerHTML=`Aktuell <b class="${cur.v<-.05?"dn":""}">${sg(cur.v)} %</b> unter dem Hoch vom ${new Date(mt).toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit",year:"2-digit"})} · tiefster Punkt ${sg(lo.v)} % am ${new Date(lo.t).toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit"})}`}
@@ -1349,7 +1362,7 @@ function autoSync(){if(!S.auto||document.hidden||!D.length||S.bgOff)return;const
 $("autoCb").checked=!!S.auto;$("autoCb").addEventListener("change",e=>{S.auto=e.target.checked;save();if(S.auto)autoSync()});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(autoSync,600)});setInterval(autoSync,60e3);setTimeout(autoSync,1200);
 $("wdBtn").addEventListener("click",async()=>{const txt=JSON.stringify({app:"depot-widget",at:new Date().toISOString(),coins:D.map(d=>[d.t,d.id,d.q])});try{await navigator.clipboard.writeText(txt);dmsg("Für das Widget kopiert. Jetzt Scriptable öffnen und das Widget-Skript einmal starten.")}catch(e){$("box").value=txt;$("box").focus();$("box").select();dmsg("Text steht im Feld – bitte kopieren, dann Scriptable öffnen und das Skript starten.")}});
-const VER="31",VERD="29.11.2026";
+const VER="32",VERD="29.11.2026";
 function drawMv(pass){const P=[["1","24 h",8],["7","7 T",20],["30","30 T",40],["90","90 T",60]],cur=P.find(p=>p[0]===UI.mp)||P[0],N=+cur[0];
  $("srt").innerHTML=P.map(f=>`<button type="button" class="chip" data-s="${f[0]}" aria-pressed="${cur[0]===f[0]}">${f[1]}</button>`).join("");$("qnote").hidden=true;
  const rows=D.filter(pass).map(d=>{const r=retN(d,N);return{d,r,e:r!==null&&isFinite(r)&&r>-100?d.v-d.v/(1+r/100):0}}),tot=rows.reduce((a,x)=>a+x.e,0),ok=rows.filter(x=>x.r!==null&&isFinite(x.r)),up=ok.filter(x=>x.r>=0).sort((a,b)=>b.r-a.r),dn=ok.filter(x=>x.r<0).sort((a,b)=>a.r-b.r),no=rows.filter(x=>x.r===null||!isFinite(x.r)),srt=ok.map(x=>x.r).sort((a,b)=>a-b),med=srt.length?(srt[Math.floor((srt.length-1)/2)]+srt[Math.ceil((srt.length-1)/2)])/2:null,bt=btcRet(N);
@@ -1406,7 +1419,7 @@ function drawRisk(){const hs=hSeries(365),bh=MK.btcH,eb=MK.ethbtc;if(!hs||!bh||b
   bars=(a,f)=>{const mx=Math.max(...a.map(x=>Math.abs(x[2])),1);return a.map(x=>`<div class="m3"><span>${x[0]}</span><div class="bw"><div class="f" style="width:${(Math.abs(x[2])/mx*100).toFixed(1)}%;background:${x[1]}"></div></div><span>${f(x[2])}</span></div>`).join("")};
  const ra=rets(dep,90),rb=rets(btc,90),xs=[],ys=[];ra.forEach((v,k)=>{if(rb.has(k)){xs.push(v);ys.push(rb.get(k))}});let cor=null;if(xs.length>30){const mx=avgA(xs),my=avgA(ys);let c=0,vx=0,vy=0;xs.forEach((x,i)=>{c+=(x-mx)*(ys[i]-my);vx+=(x-mx)**2;vy+=(ys[i]-my)**2});if(vx>0&&vy>0)cor=c/Math.sqrt(vx*vy)}
  $("rkB").innerHTML=`<div class="cl">Schwankung pro Jahr, aus den letzten 90 Tagen</div>${bars(V,v=>pc(v,0))}<div class="cl" style="margin-top:12px">Größter Rückgang vom Hoch in 12 Monaten</div>${bars(M,v=>sg(v,0)+" %")}`+(cor!==null?`<div class="cr" style="margin-top:8px"><span>Gleichlauf des Depots mit Bitcoin</span><span>${cor.toLocaleString("de-DE",{minimumFractionDigits:2,maximumFractionDigits:2})}</span></div>`:"");
- $("rkN").textContent="Schwankung = Standardabweichung der Tagesrenditen, auf ein Jahr hochgerechnet. Gleichlauf = Korrelation der Tagesrenditen über 90 Tage: 1 heißt völlig gleich, 0 unabhängig. Depot als Rückrechnung mit heutigen Mengen, alles in Euro. Vergangenheitswerte, keine Prognose."}
+ $("rkN").textContent="Schwankung = Standardabweichung der Tagesrenditen, auf ein Jahr hochgerechnet. Gleichlauf = Korrelation der Tagesrenditen über 90 Tage: 1 heißt völlig gleich, 0 unabhängig. Depot: "+HSL()+", alles in Euro. Vergangenheitswerte, keine Prognose."}
 
 /* ---------- Version, Backup-Stand, Recherche-Stand ---------- */
 function drawMeta(){const now=Date.now(),bk=+S.bkAt||0,bd=bk?Math.floor((now-bk)/864e5):null,due=bd===null||bd>30;
@@ -1750,7 +1763,7 @@ function rdCalc(){const w=wsBuild();if(!w||!w.fl)return null;const n=w.n,V=w.pts
  for(let k=0;k<n;k++){if(k>0&&V[k-1]>1){const r=(V[k]-fl[k])/V[k-1];if(r>0&&isFinite(r))idx*=r}tw[k]=idx;const bp=k===n-1&&MK.btcH&&MK.btcH.length?MK.btcH[MK.btcH.length-1][1]:btcAt(w.d0+k);if(fl[k])u+=fl[k]/bp;bu[k]=u;bv[k]=u*bp}
  const irr=()=>{const f=r=>{let s=0;for(let k=0;k<n;k++)if(fl[k])s-=fl[k]*Math.pow(1+r,(n-1-k)/365);return s+V[n-1]};let lo=-.99,hi=10;if(f(lo)*f(hi)>0)return null;for(let i=0;i<80;i++){const m=(lo+hi)/2;if(f(m)>0)lo=m;else hi=m}return(lo+hi)/2};
  const per=N=>{const a=Math.max(0,n-1-N);if(!(tw[a]>0))return null;const b0=btcAt(w.d0+a),b1=MK.btcH&&MK.btcH.length?MK.btcH[MK.btcH.length-1][1]:btcAt(w.d0+n-1);return{d:(tw[n-1]/tw[a]-1)*100,b:(b1/b0-1)*100}};
- return{w,V,bv,inv:w.inv.map(p=>p.v),irr:irr(),per,n}}
+ return{w,V,bv,tw,inv:w.inv.map(p=>p.v),irr:irr(),per,n}}
 function drawRd(){const has=JR&&JR.tx&&JR.tx.length>1,R=has?rdCalc():null;$("rdEmpty").hidden=!!R;$("rdBox").hidden=!R;if(!R)return;const n=R.n,m=(v,d=0)=>S.hide?"••••":eur(v,d),sm=v=>S.hide?"••••":sg(v,0)+" €",pp=v=>v===null||!isFinite(v)?"–":sg(v,1)+" %",Vn=R.V[n-1],In=R.inv[n-1],Bn=R.bv[n-1],all=R.per(n-1);
  $("rdKp").innerHTML=[["Netto eingezahlt",m(In),"Käufe gegen Euro minus Verkäufe gegen Euro"],["Wert heute (Journal-Mengen)",m(Vn),"Ergebnis "+sm(Vn-In)],["Rendite auf dein Geld p. a.",R.irr===null?"–":pp(R.irr*100),"geldgewichtet: berücksichtigt, wann du wie viel eingezahlt hast",R.irr],["Dasselbe Geld in Bitcoin",m(Bn),"Unterschied zum Depot "+sm(Vn-Bn),Vn-Bn]].map(k=>`<div class="k"><div class="l">${k[0]}</div><div class="v ${k[3]===undefined||k[3]===null?"":cls(k[3])}">${k[1]}</div><div class="x">${k[2]}</div></div>`).join("");
  const W=340,H=180,pl=38,pr=6,pt=8,pb=20,mx0=Math.max(...R.V,...R.bv,...R.inv,1),stp=Math.pow(10,Math.floor(Math.log10(mx0))),nice=[1,2,2.5,5,10].map(k=>k*stp).find(k=>k*4>=mx0)||stp*10,mx=nice*4,x=k=>pl+k/(n-1)*(W-pl-pr),y=v=>pt+(mx-Math.max(0,v))/mx*(H-pt-pb),st=Math.max(1,Math.floor(n/170)),ln=a=>{let s="";for(let k=0;k<n;k+=st)s+=x(k).toFixed(1)+","+y(a[k]).toFixed(1)+" ";return s+x(n-1).toFixed(1)+","+y(a[n-1]).toFixed(1)};
@@ -1761,6 +1774,53 @@ function drawRd(){const has=JR&&JR.tx&&JR.tx.length>1,R=has?rdCalc():null;$("rdE
  $("rdC").innerHTML=g;$("rdLeg").innerHTML=`<span><i style="background:var(--e1)"></i>Depot ${m(Vn)}</span><span><i style="background:var(--e2)"></i>Bitcoin-Vergleich ${m(Bn)}</span><span>- - eingezahlt ${m(In)}</span>`;
  const rows=[[7,"7 Tage"],[30,"30 Tage"],[90,"90 Tage"],[365,"1 Jahr"],[n-1,"Gesamt"]].filter(r=>r[0]<=n-1).map(r=>{const p=R.per(r[0]);return p?`<div class="jr" style="pointer-events:none"><b>${r[1]}</b><span class="${cls(p.d)}">${pp(p.d)}</span><span class="${cls(p.b)}">${pp(p.b)}</span><span class="${cls(p.d-p.b)}">${sg(p.d-p.b,1)}</span></div>`:""}).join("");
  $("rdPer").innerHTML=`<div class="jh"><span>Zeitraum</span><span>Depot</span><span>Bitcoin</span><span>Abstand</span></div>`+rows}
+/* ===== v32: Ethereum-Szenario, Journal als Grundlage aller Rückblicke ===== */
+let RDC=null,RDK="";const rdGet=()=>{const w=wsBuild();if(!w)return null;const k=WSK+"|"+(MK.btcH?MK.btcH.length:0);if(k!==RDK||!RDC){RDK=k;RDC=rdCalc()}return RDC};
+const hasJr=()=>!!(JR&&JR.tx&&JR.tx.length>1);
+const HSL=()=>hasJr()?"echte Entwicklung laut Journal, Ein- und Auszahlungen herausgerechnet":"Rückrechnung mit heutigen Mengen",HSK=()=>hasJr()?"laut Journal":"Rückrechnung";
+const hSeries0=hSeries;
+hSeries=function(N){const R=hasJr()?rdGet():null;if(!R||R.n-1<N||!(R.tw[R.n-1]>0))return hSeries0(N);const T=D.reduce((a,d)=>a+d.v,0),n=R.n,e=R.tw[n-1],pts=[];for(let k=n-1-N;k<n;k++)pts.push({t:R.w.pts[k].t,v:T*R.tw[k]/e});return{pts,cov:100,n:D.length}};
+function jrExtra(){if(!hasJr())return[];const C0=JC||(JC=jrCalc());return Object.values(C0).filter(c=>!c.d&&c.q>1e-6&&((c.cost||0)>=20||c.q>=1)&&!/^(USDC|USDT|USDG|EURC|FDUSD)$/.test(c.t)).sort((a,b)=>(b.cost||0)-(a.cost||0))}
+const drawJr0=drawJr;drawJr=function(){drawJr0();if(!hasJr())return;const ex=jrExtra();if(ex.length){$("jrSync").hidden=false;$("jrSyncB").hidden=!jrDiffs().length;$("jrSyncT").textContent+=(jrDiffs().length?" ":"")+"Im Journal, aber nicht in der Coin-Liste der App und deshalb nirgends im Depotwert: "+ex.map(c=>c.t).join(", ")+"."}else $("jrSyncB").hidden=false};
+function jwDraw(){const el=$("jwarn");if(!el)return;if(!hasJr()){el.hidden=true;return}const n=jrDiffs().length;el.hidden=!n;el.textContent=n?"Positionsliste weicht bei "+n+(n===1?" Coin":" Coins")+" vom Journal ab – antippen zum Abgleichen":""}
+$("jwarn").addEventListener("click",()=>{SUB.jrn="pnl";setView("jrn");applySub();drawViz();const e=$("jrSync");if(e&&e.scrollIntoView)e.scrollIntoView({block:"center"})});
+/* Ethereum-Szenario */
+const ETHATH=4230;VZ.szm=VZ.szm||"btc";VZ.szeAll=false;let SCE=null;
+function ethSer(){const bh=MK.btcH,eb=MK.ethbtc;if(!bh||!eb||bh.length<120||eb.length<120)return null;const m=new Map(eb.map(x=>[dayN(x[0]),x[1]])),e=new Map(),r=new Map();bh.forEach(x=>{const q=m.get(x[0]);if(q>0){e.set(x[0],q*x[1]);r.set(x[0],q)}});return e.size>=120?{e,r,now:[...e.values()].pop(),rnow:[...r.values()].pop()}:null}
+function sceFit(){const E=ethSer();if(!E)return null;const today=dayN(Date.now()),W=14,wins=[],cl2=v=>Math.max(-1,Math.min(4,v));
+ for(let k=today-350+W;k<today;k+=2){const a=E.e.get(k-W),b=E.e.get(k),ra=E.r.get(k-W),rb=E.r.get(k);if(a>0&&b>0&&ra>0&&rb>0)wins.push([k,Math.log(b/a),Math.log(rb/ra)])}
+ const up=wins.filter(w=>w[1]>=Math.log(1.05)&&w[2]>0),dn=wins.filter(w=>w[1]<=Math.log(.95)&&w[2]<0),upAll=wins.filter(w=>w[1]>=Math.log(1.05)),out={};
+ D.forEach(d=>{const h=PH[d.t];if(!h||!h.p||h.p.length<100)return;const pr=k=>{const i=k-h.d0;return i>=0&&i<h.p.length?h.p[i]:0},fit=ws=>{const r=[];let sxy=0,sxx=0;ws.forEach(w=>{const a=pr(w[0]-W),b=pr(w[0]);if(a>0&&b>0){const y=Math.log(b/a);r.push(y/w[1]);sxy+=w[1]*y;sxx+=w[1]*w[1]}});if(r.length<6||!(sxx>0))return null;r.sort((a,b)=>a-b);const q=p=>r[Math.round(p*(r.length-1))];return{b:cl2(sxy/sxx),lo:cl2(q(.25)),hi:cl2(q(.75)),n:r.length}};out[d.t]={u:fit(up),d:fit(dn)}});
+ const med=(g,k)=>{const a=D.filter(d=>d.g===g&&out[d.t]&&out[d.t][k]).map(d=>out[d.t][k].b).sort((x,y)=>x-y);return a.length?a[Math.floor(a.length/2)]:null},cm={};["A","B","C","D"].forEach(g=>cm[g]={u:med(g,"u"),d:med(g,"d")});
+ const bm=new Map(MK.btcH.map(x=>[x[0],x[1]])),c=[];for(let k=today-335;k<today;k++){const a=E.e.get(k-30),b=E.e.get(k),ba=bm.get(k-30),bb=bm.get(k);if(a>0&&b>0&&ba>0&&bb>0){const r=(b/a-1)*100,rb=(bb/ba-1)*100;if(r>=12&&r>rb)c.push([k,r,rb])}}c.sort((x,y)=>y[1]-x[1]);const pick=[];c.forEach(x=>{if(pick.length<3&&!pick.some(p=>Math.abs(p[0]-x[0])<30))pick.push(x)});
+ const ep=pick.map(x=>{let v0=0,v1=0;D.forEach(d=>{const h=PH[d.t];if(!h||!h.p)return;const i0=x[0]-30-h.d0,i1=x[0]-h.d0;if(i0>=0&&i1<h.p.length&&h.p[i0]>0){v0+=d.q*h.p[i0];v1+=d.q*h.p[i1]}});return{k:x[0],eth:x[1],btc:x[2],dep:v0>0?(v1/v0-1)*100:null}}).filter(e=>e.dep!==null).sort((a,b)=>a.k-b.k);
+ return{out,cm,nUp:up.length,nDn:dn.length,nUpAll:upAll.length,ep,E}}
+function sceBeta(d,dir){const o=SCE&&SCE.out[d.t],f=o&&o[dir];if(f)return{b:f.b,lo:f.lo,hi:f.hi,own:true};const m=SCE&&SCE.cm[d.g]&&SCE.cm[d.g][dir],b=m===null||m===undefined?1:m;return{b,lo:b*.7,hi:b*1.3,own:false}}
+function sceOut(){S.sz=S.sz||{};const X=+S.sz.eth||0,x=Math.log(1+X/100),dir=X>=0?"u":"d",m=v=>S.hide?"••••":eur(v,0);$("szeV").textContent=sg(X,0)+" %";if(!SCE){$("szeR").innerHTML='<div class="sub" style="padding:10px 0">Die Kurshistorie von Ethereum, Bitcoin und deinen Coins lädt noch.</div>';$("szeT").innerHTML="";return}
+ const E=SCE.E,toA=Math.round((ETHATH/E.now-1)*100/5)*5,qs=[-30,-15,25,50].concat(toA>50?[toA,Math.round((ETHATH*1.25/E.now-1)*100/5)*5]:[100]);
+ $("szeQ").innerHTML=qs.map((v,i)=>`<button type="button" class="chip" data-qe="${v}" aria-pressed="${X===v}">${toA>50&&i===4?"bis Hoch ("+sg(v,0)+" %)":toA>50&&i===5?"Hoch +25 %":sg(v,0)+" %"}</button>`).join("");
+ const rows=D.map(d=>{const B=sceBeta(d,dir),r=b=>(Math.exp(b*x)-1)*100,a=r(B.lo),c=r(B.hi);return{d,B,mid:r(B.b),lo:Math.min(a,c),hi:Math.max(a,c)}}),T=D.reduce((a,d)=>a+d.v,0),sum=k=>rows.reduce((a,r)=>a+r.d.v*(1+r[k]/100),0),mid=sum("mid"),lo=Math.min(sum("lo"),sum("hi")),hi=Math.max(sum("lo"),sum("hi")),pp=v=>sg((v/T-1)*100)+" %",mn=Math.min(lo,T)*.97,mx=Math.max(hi,T)*1.03,px=v=>((v-mn)/((mx-mn)||1)*100).toFixed(1),ethT=E.now*(1+X/100);
+ $("szeR").innerHTML=`<div class="sub" style="margin:8px 0">Ethereum dann bei ${prc(ethT)} · heute ${prc(E.now)} · bisheriges Hoch rund ${prc(ETHATH)} (24.08.2025)</div><div class="tot2"><span class="sub">Depot im mittleren Fall</span><div class="shv num" style="margin:0">${m(mid)}</div><div class="d24"><span class="${cls(mid-T)}">${S.hide?"":sg(mid-T,0)+" € · "}${pp(mid)}</span> <span class="sub">heute ${m(T)}</span></div></div>
+<div class="scb"><i style="left:${px(lo)}%;width:${(px(hi)-px(lo)).toFixed(1)}%"></i><u style="left:${px(T)}%"></u><b style="left:${px(mid)}%"></b></div>
+<div class="sc3"><div><small>schwacher Fall</small><b>${m(lo)}</b><span>${pp(lo)}</span></div><div><small>mittlerer Fall</small><b>${m(mid)}</b><span>${pp(mid)}</span></div><div><small>starker Fall</small><b>${m(hi)}</b><span>${pp(hi)}</span></div></div>
+<div class="cl" style="margin-top:14px">Je Klasse im mittleren Fall</div>`+["A","B","C","D"].filter(g=>D.some(d=>d.g===g)).map(g=>{const rs=rows.filter(r=>r.d.g===g),v0=rs.reduce((a,r)=>a+r.d.v,0),v1=rs.reduce((a,r)=>a+r.d.v*(1+r.mid/100),0),bw=rs.reduce((a,r)=>a+r.d.v*r.B.b,0)/v0;return`<div class="cr"><span><i class="gd" style="background:${C[g]}"></i>${GN[g]} <small class="sub">Faktor ${bw.toLocaleString("de-DE",{minimumFractionDigits:1,maximumFractionDigits:1})}</small></span><span>${sg((v1/v0-1)*100)} %<small>${S.hide?"":sg(v1-v0,0)+" €"}</small></span></div>`}).join("");
+ const srt=rows.slice().sort((a,b)=>Math.abs(b.d.v*b.mid)-Math.abs(a.d.v*a.mid)),show=VZ.szeAll?srt:srt.slice(0,10);
+ $("szeT").innerHTML=`<div class="cl" style="margin-top:14px">Je Coin: Faktor zu Ethereum und erwartete Bewegung</div><div class="anh" style="grid-template-columns:86px 46px minmax(0,1fr) 60px"><span>Coin</span><span style="text-align:right">Faktor</span><span style="text-align:right">Spanne</span><span style="text-align:right">Mitte</span></div>`+show.map(r=>`<button type="button" class="anr" style="grid-template-columns:86px 46px minmax(0,1fr) 60px" data-t="${r.d.t}"><b>${ico(r.d.t)}${r.d.t}</b><span style="text-align:right" class="${r.B.own?"":"ank"}">${r.B.b.toLocaleString("de-DE",{minimumFractionDigits:1,maximumFractionDigits:1})}${r.B.own?"":"*"}</span><span class="ank" style="text-align:right">${sg(r.lo,0)} bis ${sg(r.hi,0)} %</span><span style="text-align:right"><b class="${cls(r.mid)}">${sg(r.mid,0)} %</b></span></button>`).join("")+`<button type="button" class="lnk" id="szeMore" style="margin-top:6px">${VZ.szeAll?"Nur die 10 mit der größten Wirkung":"Alle "+srt.length+" zeigen"}</button>`+(rows.some(r=>!r.B.own)?'<p class="note">* Zu wenig eigene Historie in solchen Phasen; genommen wird der mittlere Faktor der Klasse.</p>':"")}
+function drawSze(){SCE=sceFit();S.sz=S.sz||{};const X=+S.sz.eth||0;
+ $("szeB").innerHTML=`<div class="tgh"><span>Ethereum verändert sich um</span><span><b id="szeV"></b></span></div><input type="range" min="-50" max="200" step="5" value="${X}" id="szeRng" aria-label="Ethereum-Veränderung in Prozent"><div class="chips" id="szeQ" style="margin-top:6px"></div>`;
+ if(SCE){const T=D.reduce((a,d)=>a+d.v,0),fw=k=>D.reduce((a,d)=>a+d.v*sceBeta(d,k).b,0)/T,f1=v=>v.toLocaleString("de-DE",{minimumFractionDigits:2,maximumFractionDigits:2}),dm=k=>new Date(k*864e5).toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit",year:"2-digit"}),own=D.filter(d=>SCE.out[d.t]&&SCE.out[d.t].u),beat=own.filter(d=>SCE.out[d.t].u.b>1).length;
+  $("szeD").innerHTML=`<div class="kp" style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><div class="k" style="background:var(--fill);border-radius:14px;padding:12px"><div class="l sub">Depot-Faktor, wenn Ethereum führt und steigt</div><div class="v" style="font-size:22px;font-weight:700;text-align:left">${f1(fw("u"))}</div><div class="x sub">aus ${SCE.nUp} Phasen</div></div><div class="k" style="background:var(--fill);border-radius:14px;padding:12px"><div class="l sub">Depot-Faktor, wenn Ethereum fällt und zurückbleibt</div><div class="v" style="font-size:22px;font-weight:700;text-align:left">${f1(fw("d"))}</div><div class="x sub">aus ${SCE.nDn} Phasen</div></div></div><p class="note" style="margin-top:8px">${own.length?beat+" von "+own.length+" deiner Coins sind in solchen Phasen stärker gestiegen als Ethereum.":""} Gezählt werden nur 14-Tage-Phasen, in denen Ethereum mindestens 5 % zulegte <b>und</b> gegenüber Bitcoin Boden gutmachte – also Phasen, in denen Geld eher zu Ethereum als zu Bitcoin floss. Von ${SCE.nUpAll} Ethereum-Anstiegen der letzten zwölf Monate erfüllen das ${SCE.nUp}.</p>`;
+  $("szeE").innerHTML=SCE.ep.length?SCE.ep.map(e=>`<div class="cr"><span>30 Tage bis ${dm(e.k)}<small>Ethereum ${sg(e.eth,0)} % · Bitcoin ${sg(e.btc,0)} %</small></span><span class="${cls(e.dep)}">${sg(e.dep,0)} %<small>dein heutiges Depot</small></span></div>`).join(""):'<div class="sub">In den letzten zwölf Monaten gab es keine 30-Tage-Phase, in der Ethereum mindestens 12 % stieg und Bitcoin schlug.</div>'}
+ else{$("szeD").innerHTML="";$("szeE").innerHTML=""}
+ sceOut()}
+$("szeB").addEventListener("input",e=>{if(e.target.id!=="szeRng")return;S.sz=S.sz||{};S.sz.eth=+e.target.value;save();sceOut()});
+$("szeB").addEventListener("click",e=>{const b=e.target.closest("[data-qe]");if(!b)return;S.sz=S.sz||{};S.sz.eth=+b.dataset.qe;save();const r=$("szeRng");if(r)r.value=S.sz.eth;sceOut()});
+$("szeT").addEventListener("click",e=>{if(e.target.closest("#szeMore")){VZ.szeAll=!VZ.szeAll;sceOut();return}const b=e.target.closest("[data-t]");if(b)openSheet(b.dataset.t)});
+const drawSz1=drawSz;drawSz=function(){const eth=VZ.szm==="eth";$("szMode").innerHTML=chipsH([["btc","Bitcoin führt"],["eth","Ethereum führt"]],VZ.szm,"szm");$("szH").textContent=eth?"Wenn Ethereum führt und die Bitcoin-Dominanz fällt":"Wenn Bitcoin sich bewegt";$("szBtc").hidden=eth;$("szEth").hidden=!eth;
+ $("szN2").textContent=eth?"Rechenhilfe aus den letzten zwölf Monaten, keine Prognose. Die Faktoren stammen nur aus den wenigen Phasen, in denen Ethereum stärker war als Bitcoin; je weniger Phasen, desto unsicherer. Ein Anstieg bis zum Hoch liegt weit außerhalb dessen, was in den Messphasen vorkam – die Hochrechnung dorthin ist entsprechend grob. „Dein heutiges Depot“ rechnet mit den aktuellen Mengen.":"";
+ if(eth)drawSze();else drawSz1()};
+$("szMode").addEventListener("click",e=>{const b=e.target.closest("[data-szm]");if(b){VZ.szm=b.dataset.szm;drawSz()}});
+const drawViz2=drawViz;drawViz=function(){drawViz2();jwDraw()};
 applySub();
 render();bgRender();
 {let v="home";try{v=sessionStorage.getItem("depot-view")||"home"}catch(e){}setView(D.length?v:"home")}
