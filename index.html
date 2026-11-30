@@ -886,7 +886,7 @@ const RNG=[["1d","1 T"],["7d","7 T"],["30","30 T"],["90","90 T"],["365","1 J"],[
 let CH=null;
 function chartPts(mode){const h=hist();
  if(mode==="hist")return h.length>=2?{pts:h.map(p=>({t:p.t,v:p.v})),lab:"seit Beginn der Aufzeichnung",note:h.length+" eigene Messpunkte, einer pro Sync (höchstens einer pro Stunde). Käufe und Verkäufe verändern diese Kurve mit."}:{pts:null,note:"Der Verlauf braucht mindestens zwei Syncs"+(h.length?" – der erste Messpunkt ist vom "+dfm(h[0].t):"")+"."};
- if(mode==="7d"){const d=series();if(!d)return{pts:null,note:"Die 7-Tage-Kurve erscheint nach dem ersten Sync."};const now=Date.now(),n=d.length-1;return{pts:d.map((v,i)=>({t:now-(n-i)/n*7*864e5,v})),lab:"in 7 Tagen",note:"Rückrechnung: heutige Mengen mal Kurse der letzten 7 Tage. Käufe und Verkäufe sind nicht enthalten."}}
+ if(mode==="7d"){const d=series();if(!d)return{pts:null,note:"Die 7-Tage-Kurve erscheint nach dem ersten Sync."};const now=Date.now(),n=d.length-1;return{pts:d.map((v,i)=>({t:now-(n-i)/n*7*864e5,v})),lab:"in 7 Tagen",note:"Rückrechnung: heutige Mengen mal Kurse der letzten 7 Tage (alle 3,5 Stunden ein Wert), das Ende ist auf den aktuellen Kurs gesetzt. Zeigt das ganze Depot über alle Plattformen; Käufe und Verkäufe sind nicht enthalten."}}
  const N=+mode,hs=hSeries(N);if(!hs)return{pts:null,note:"Für diesen Zeitraum wird die Kurshistorie geladen. Das dauert beim ersten Mal einige Minuten, weil CoinGecko nur wenige Abrufe pro Minute erlaubt."};
  return{pts:hs.pts,lab:N===365?"in 1 Jahr":"in "+N+" Tagen",note:"Rückrechnung: heutige Mengen mal Tagesschlusskurse in Euro, Käufe und Verkäufe sind nicht enthalten. Historie für "+hs.n+" von "+D.length+" Coins ("+pc(hs.cov,0)+" des Depotwerts)"+(hs.n<D.length?"; der Rest ist anteilig hochgerechnet":"")+". Vor dem ersten Kurs eines Coins gilt sein erster Kurs."}}
 function drawChart(){if(D.length&&D[0].v===undefined)calc();const s=$("chart"),W=s.clientWidth,H=s.clientHeight,h=hist();
@@ -1180,7 +1180,7 @@ async function sync(){const b=$("sync");if(!D.length){st("Erst Bestände importi
   SY.forEach(d=>{const c=res[d.id],pu=c&&Number(c.current_price)/rate;
    if(pu>0){S.usd[d.t]=pu;if(d.q>0)n++;const ch=Number(c.price_change_percentage_24h);if(isFinite(ch))S.chg[d.t]=ch;else delete S.chg[d.t];
     const mc=Number(c.market_cap)/rate/1e6,fd=Number(c.fully_diluted_valuation)/rate/1e6,vo=Number(c.total_volume)/rate/1e6;if(mc>0)S.mk[d.t]=[+mc.toFixed(2),+(fd>0?fd:mc).toFixed(2),+(vo>0?vo:0).toFixed(3)];
-    const sp=c.sparkline_in_7d&&Array.isArray(c.sparkline_in_7d.price)?c.sparkline_in_7d.price.map(x=>Number(x)/rate).filter(x=>x>0):[];if(sp.length>1)S.spark[d.t]=down(sp,48).map(x=>+x.toPrecision(5));else delete S.spark[d.t]}
+    const sp=c.sparkline_in_7d&&Array.isArray(c.sparkline_in_7d.price)?c.sparkline_in_7d.price.map(x=>Number(x)/rate).filter(x=>x>0):[];if(sp.length>1){S.spark[d.t]=down(sp,48).map(x=>+x.toPrecision(5));S.sp24=S.sp24||{};S.sp24[d.t]=sp.slice(-25).map(x=>+x.toPrecision(5))}else{delete S.spark[d.t];if(S.sp24)delete S.sp24[d.t]}}
     if(typeof c.image==="string"){const iu=c.image.replace("/large/","/small/");if(ICOK.test(iu)){S.img=S.img||{};S.img[d.t]=iu}}
    else if(d.q>0)miss.push(d.t)});
   if(!n){st("Keine Kurse erhalten.",true);return}
@@ -1437,7 +1437,7 @@ function autoSync(){if(!S.auto||document.hidden||!D.length||S.bgOff)return;const
 $("autoCb").checked=!!S.auto;$("autoCb").addEventListener("change",e=>{S.auto=e.target.checked;save();if(S.auto)autoSync()});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(autoSync,600)});setInterval(autoSync,60e3);setTimeout(autoSync,1200);
 $("wdBtn").addEventListener("click",async()=>{const txt=JSON.stringify({app:"depot-widget",at:new Date().toISOString(),coins:D.map(d=>[d.t,d.id,d.q])});try{await navigator.clipboard.writeText(txt);dmsg("Für das Widget kopiert. Jetzt Scriptable öffnen und das Widget-Skript einmal starten.")}catch(e){$("box").value=txt;$("box").focus();$("box").select();dmsg("Text steht im Feld – bitte kopieren, dann Scriptable öffnen und das Skript starten.")}});
-const VER="34",VERD="29.11.2026";
+const VER="35",VERD="29.11.2026";
 function drawMv(pass){const P=[["1","24 h",8],["7","7 T",20],["30","30 T",40],["90","90 T",60]],cur=P.find(p=>p[0]===UI.mp)||P[0],N=+cur[0];
  $("srt").innerHTML=P.map(f=>`<button type="button" class="chip" data-s="${f[0]}" aria-pressed="${cur[0]===f[0]}">${f[1]}</button>`).join("");$("qnote").hidden=true;
  const rows=D.filter(pass).map(d=>{const r=retN(d,N);return{d,r,e:r!==null&&isFinite(r)&&r>-100?d.v-d.v/(1+r/100):0}}),tot=rows.reduce((a,x)=>a+x.e,0),ok=rows.filter(x=>x.r!==null&&isFinite(x.r)),up=ok.filter(x=>x.r>=0).sort((a,b)=>b.r-a.r),dn=ok.filter(x=>x.r<0).sort((a,b)=>a.r-b.r),no=rows.filter(x=>x.r===null||!isFinite(x.r)),srt=ok.map(x=>x.r).sort((a,b)=>a-b),med=srt.length?(srt[Math.floor((srt.length-1)/2)]+srt[Math.ceil((srt.length-1)/2)])/2:null,bt=btcRet(N);
@@ -1976,6 +1976,15 @@ $("hfC").addEventListener("click",e=>{const b=e.target.closest("[data-hm]");if(b
 $("hfL").addEventListener("click",e=>{const b=e.target.closest(".kls[data-t]");if(b)openSheet(b.dataset.t)});
 $("hfMore").addEventListener("click",()=>{VZ.hn=999;drawHf()});
 const drawTax0=drawTax;drawTax=function(){drawTax0();drawHf()};
+/* ===== v35: 1 T und 7 T an aktuellen Kurs und 24-h-Wert verankert ===== */
+series=function(){const N=48,o=new Array(N).fill(0);let any=false;D.forEach(d=>{const sp=S.spark[d.t],b=usd(d);if(sp&&sp.length>1&&b>0&&sp[sp.length-1]>0){any=true;const L=sp.length-1,k=Math.log(b/sp[L]);for(let i=0;i<N;i++){const w=i/(N-1);o[i]+=d.q*sp[Math.round(i*L/(N-1))]*Math.exp(w*k)*S.fx}}else for(let i=0;i<N;i++)o[i]+=d.v});return any?o:null};
+function day1(){const N=25,o=new Array(N).fill(0);let any=false,fine=0,tot=0;D.forEach(d=>{tot+=d.v;const b=usd(d),h=S.sp24&&S.sp24[d.t],s48=S.spark[d.t],sp=h&&h.length>=13?h:s48&&s48.length>14?s48.slice(Math.round((s48.length-1)*6/7)):null;
+  if(!sp||!(b>0)||!(sp[0]>0)||!(sp[sp.length-1]>0)){for(let i=0;i<N;i++)o[i]+=d.v;return}any=true;if(sp===h)fine+=d.v;const L=sp.length-1,c=typeof d.c==="number"&&isFinite(d.c)&&d.c>-99?d.c:null,ka=c===null?0:Math.log(b/(1+c/100)/sp[0]),kb=Math.log(b/sp[L]);
+  for(let i=0;i<N;i++){const w=i/(N-1),x=w*L,i0=Math.floor(x),f=x-i0,p=sp[i0]+(sp[Math.min(L,i0+1)]-sp[i0])*f;o[i]+=d.q*p*Math.exp((1-w)*ka+w*kb)*S.fx}});
+ return any?{o,fine:tot>0?fine/tot*100:0}:null}
+const chartPts35=chartPts;
+chartPts=function(mode){if(mode!=="1d")return chartPts35(mode);const r=day1();if(!r)return{pts:null,note:"Die Tagesansicht erscheint nach dem ersten Sync."};const now=S.at||Date.now(),N=r.o.length;
+ return{pts:r.o.map((v,i)=>({t:now-(N-1-i)/(N-1)*864e5,v})),lab:"in 24 Stunden",note:"Letzte 24 Stunden bis zum letzten Sync: heutige Mengen mal Stundenkurse von CoinGecko. Anfang und Ende sind je Coin auf den 24-Stunden-Wert und den aktuellen Kurs von CoinGecko gesetzt, der Verlauf dazwischen folgt den Stundenkursen"+(r.fine<90?" (für "+Math.round(100-r.fine)+" % des Depots nur in 3,5-Stunden-Schritten – nach dem nächsten Sync feiner)":"")+". Zeigt das ganze Depot über alle Plattformen; Käufe von heute sind nicht herausgerechnet."}};
 applySub();
 render();bgRender();
 {let v="home";try{v=sessionStorage.getItem("depot-view")||"home"}catch(e){}setView(D.length?v:"home")}
