@@ -264,6 +264,10 @@ html{min-height:calc(100% + env(safe-area-inset-top))}
 .dcr{display:block;width:100%;border:0;border-top:.5px solid var(--ln);background:none;color:var(--ink);font:inherit;text-align:left;padding:12px 0}.dch{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:15px}.dch>b{font-size:17px;font-variant-numeric:tabular-nums}
 .dcg{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;font-size:12px;color:var(--mut)}.dcg b{display:block;color:var(--ink);font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}.dcg b.dn{color:#FF3B30}.dcg b.up{color:#34C759}
 .dcb{display:inline-block;font-size:11px;font-weight:600;padding:2px 7px;border-radius:8px;background:var(--fill);color:var(--mut);margin-left:6px;vertical-align:middle}.dcb.g{background:#34C75926;color:#1E8E3E}.dcb.y{background:#FF9F0A26;color:#B26A00}
+section>h2.ch{cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+section>h2.ch::after{content:"";flex:none;width:7px;height:7px;border-right:2px solid var(--mut);border-bottom:2px solid var(--mut);transform:rotate(45deg) translate(-2px,-2px);transition:transform .2s ease}
+section.cz>h2.ch::after{transform:rotate(-45deg)}
+section.cz>:not(h2){display:none!important}section.cz>h2{margin-bottom:0}section.cz{padding-bottom:14px}
 .txb{height:10px;border-radius:5px;background:var(--fill);overflow:hidden;margin:2px 0 4px}.txb>i{display:block;height:10px;background:#34C759;border-radius:5px}
 .upd{display:block;width:100%;border:0;border-radius:12px;margin-top:10px;padding:10px 12px;background:var(--acc);color:#fff;font-size:13px;font-weight:600;text-align:left}.upd[hidden]{display:none}
 .kb{display:inline-block;font-style:normal;font-size:10px;font-weight:700;color:#fff;background:#007AFF;border-radius:5px;padding:1px 5px;margin-left:6px;vertical-align:1px}
@@ -913,7 +917,7 @@ function drawChart(){if(D.length&&D[0].v===undefined)calc();const s=$("chart"),W
  s.innerHTML=g;
  const iH=vs.indexOf(mx),iL=vs.indexOf(mn),df=t=>new Date(t).toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit",year:"2-digit"});
  $("chartMid").textContent="Hoch "+eur(mx,0)+" ("+df(pts[iH].t)+") · Tief "+eur(mn,0)+" ("+df(pts[iL].t)+")"+(c.ext||"");
- const gI=c.inv?c.inv[c.inv.length-1].v-c.inv[0].v:0,g2=l-f-gI,den=f+Math.max(0,gI),base=c.inv?`<span class="${cls(g2)}">${sg(g2,2)} € (${sg(den>0?g2/den*100:0,2)} %)</span> <span class="sub">${c.lab}, Ein- und Auszahlungen herausgerechnet</span>`:`<span class="${cls(l-f)}">${sg(l-f,2)} € (${sg((l/f-1)*100,2)} %)</span> <span class="sub">${c.lab}</span>`;
+ const gI=c.inv?c.inv[c.inv.length-1].v-c.inv[0].v:(c.fl||0),g2=l-f-gI,den=f+Math.max(0,gI),base=(c.inv||c.fl!==undefined)?`<span class="${cls(g2)}">${sg(g2,2)} € (${sg(den>0?g2/den*100:0,2)} %)</span> <span class="sub">${c.lab}, ${c.inv?"Ein- und Auszahlungen":"Käufe und Verkäufe"} herausgerechnet</span>`:`<span class="${cls(l-f)}">${sg(l-f,2)} € (${sg((l/f-1)*100,2)} %)</span> <span class="sub">${c.lab}</span>`;
  $("chartD").innerHTML=base;CH={pts,x,y,pw,base,span};}
 function chartTouch(e){if(!CH)return;const s=$("chart"),r=s.getBoundingClientRect(),px=Math.max(0,Math.min(CH.pw,e.clientX-r.left));let bi=0,bd=1e9;CH.pts.forEach((p,i)=>{const d=Math.abs(CH.x(p.t)-px);if(d<bd){bd=d;bi=i}});const p=CH.pts[bi],cx=document.getElementById("cx"),ln=document.getElementById("cxl"),cc=document.getElementById("cxc");if(!cx||!ln||!cc)return;
  const X=CH.x(p.t).toFixed(1);ln.setAttribute("x1",X);ln.setAttribute("x2",X);cc.setAttribute("cx",X);cc.setAttribute("cy",CH.y(p.v).toFixed(1));cx.setAttribute("visibility","visible");
@@ -949,7 +953,7 @@ function render(){
  $("empty").hidden=D.length>0;$("main").hidden=!D.length;if(!D.length){if(document.body.dataset.view!=="data")document.body.dataset.view="home";$("tot").textContent="–";$("npos").textContent="0";return}
  const T=calc();const mx=Math.max(...D.map(d=>d.v));
  $("tot").textContent=eur(T);$("npos").textContent=D.length;$("barV").textContent=eur(T,0);TT=T;$("hideBtn").setAttribute("aria-pressed",S.hide?"true":"false");$("hideBtn").setAttribute("aria-label",S.hide?"Beträge anzeigen":"Beträge verbergen");
- const prev=D.reduce((a,d)=>a+(typeof d.c==="number"?d.v/(1+d.c/100):d.v),0),dl=T-prev;
+ const dl=d24pnl(T),prev=T-dl;
  $("d24").innerHTML=`<span class="${cls(dl)}">${sg(dl,2)} € (${sg(dl/prev*100,2)} %)</span> <span class="sub">in 24 h</span>`;
  HERO={tot:eur(T),d24:$("d24").innerHTML};
  {const age=S.at?(Date.now()-S.at)/36e5:0;$("asof").textContent=S.at?"Kurse: CoinGecko, "+new Date(S.at).toLocaleString("de-DE",{dateStyle:"short",timeStyle:"short"})+(age>=24?" · "+Math.floor(age/24)+" Tag"+(age>=48?"e":"")+" alt":""):"Kurse: fester Stand vom 25./26.11.2026 bis zum ersten Sync";$("asof").className="sub"+(age>=24?" stale":"")}
@@ -961,7 +965,7 @@ function render(){
  $("sum").innerHTML=["A","B","C","D"].map(g=>`<div style="width:${gS(g)}%;background:${C[g]}"></div>`).join("");
  $("lg").innerHTML=["A","B","C","D"].map(g=>`<span><i style="background:${C[g]}"></i>${GN[g]} ${pc(gS(g))}</span>`).join("");
  const mvs=D.filter(d=>typeof d.c==="number").sort((a,b)=>b.c-a.c);
- const mv=d=>`<div class="mv"><span><b style="font-weight:500">${ico(d.t)}${d.t}</b></span><span class="sub">${eur(d.v,0)}</span><span class="c">${chTxt(d.c)}</span></div>`;
+ const mv=d=>`<div class="mv"><span><b style="font-weight:500">${ico(d.t)}${d.t}</b></span><span class="sub">${S.hide?"••":sg(pnl24(d),Math.abs(pnl24(d))<10?1:0)+" €"}</span><span class="c">${chTxt(d.c)}</span></div>`;
  $("win").innerHTML=mvs.slice(0,4).map(mv).join("");$("los").innerHTML=mvs.slice(-4).reverse().map(mv).join("");
  const has=t=>!!by(t);
  const F=[["all","Alle"],["A","Robust"],["B","Mittelklasse"],["C","Risky"],["D","Tot"],["K","Kernnarrativ"]];
@@ -1437,10 +1441,10 @@ function autoSync(){if(!S.auto||document.hidden||!D.length||S.bgOff)return;const
 $("autoCb").checked=!!S.auto;$("autoCb").addEventListener("change",e=>{S.auto=e.target.checked;save();if(S.auto)autoSync()});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(autoSync,600)});setInterval(autoSync,60e3);setTimeout(autoSync,1200);
 $("wdBtn").addEventListener("click",async()=>{const txt=JSON.stringify({app:"depot-widget",at:new Date().toISOString(),coins:D.map(d=>[d.t,d.id,d.q])});try{await navigator.clipboard.writeText(txt);dmsg("Für das Widget kopiert. Jetzt Scriptable öffnen und das Widget-Skript einmal starten.")}catch(e){$("box").value=txt;$("box").focus();$("box").select();dmsg("Text steht im Feld – bitte kopieren, dann Scriptable öffnen und das Skript starten.")}});
-const VER="35",VERD="29.11.2026";
+const VER="36",VERD="29.11.2026";
 function drawMv(pass){const P=[["1","24 h",8],["7","7 T",20],["30","30 T",40],["90","90 T",60]],cur=P.find(p=>p[0]===UI.mp)||P[0],N=+cur[0];
  $("srt").innerHTML=P.map(f=>`<button type="button" class="chip" data-s="${f[0]}" aria-pressed="${cur[0]===f[0]}">${f[1]}</button>`).join("");$("qnote").hidden=true;
- const rows=D.filter(pass).map(d=>{const r=retN(d,N);return{d,r,e:r!==null&&isFinite(r)&&r>-100?d.v-d.v/(1+r/100):0}}),tot=rows.reduce((a,x)=>a+x.e,0),ok=rows.filter(x=>x.r!==null&&isFinite(x.r)),up=ok.filter(x=>x.r>=0).sort((a,b)=>b.r-a.r),dn=ok.filter(x=>x.r<0).sort((a,b)=>a.r-b.r),no=rows.filter(x=>x.r===null||!isFinite(x.r)),srt=ok.map(x=>x.r).sort((a,b)=>a-b),med=srt.length?(srt[Math.floor((srt.length-1)/2)]+srt[Math.ceil((srt.length-1)/2)])/2:null,bt=btcRet(N);
+ const rows=D.filter(pass).map(d=>{const r=retN(d,N);return{d,r,e:r!==null&&isFinite(r)&&r>-100?pnlR(d,N,r):0}}),tot=rows.reduce((a,x)=>a+x.e,0),ok=rows.filter(x=>x.r!==null&&isFinite(x.r)),up=ok.filter(x=>x.r>=0).sort((a,b)=>b.r-a.r),dn=ok.filter(x=>x.r<0).sort((a,b)=>a.r-b.r),no=rows.filter(x=>x.r===null||!isFinite(x.r)),srt=ok.map(x=>x.r).sort((a,b)=>a-b),med=srt.length?(srt[Math.floor((srt.length-1)/2)]+srt[Math.ceil((srt.length-1)/2)])/2:null,bt=btcRet(N);
  const all=up.concat(dn.slice().reverse());if(UI.mr)all.reverse();
  const cell=x=>`<button type="button" class="mvr" data-t="${x.d.t}"><b>${ico(x.d.t)}${x.d.t}</b><span class="mvp">${eur(x.d.v,0)} · ${pc(x.d.sh)}</span><span class="mve ${cls(x.e)}">${S.hide?"••":sg(x.e,Math.abs(x.e)<10?1:0)+" €"}</span><span class="mvx" style="background:${heat(x.r,cur[2])}">${sg(x.r,Math.abs(x.r)>=100?0:1)} %</span></button>`;
  $("out").innerHTML=`<div class="mvs"><span>${up.length} im Plus · ${dn.length} im Minus${med!==null?" · Mitte "+sg(med)+" %":""}${bt!==null?" · Bitcoin "+sg(bt)+" %":""} · zusammen <b class="${cls(tot)}">${S.hide?"••••":sg(tot,0)+" €"}</b></span><button type="button" class="lnk" id="mvRev">${UI.mr?"Verlierer zuerst ↑":"Gewinner zuerst ↓"}</button></div><div class="mvc">${all.map(cell).join("")}</div>`+(no.length?`<p class="note">Ohne Daten für diesen Zeitraum: ${no.map(x=>x.d.t).join(", ")}.</p>`:"")+`<p class="note">Alle Positionen nach Kursbewegung sortiert, mit Positionswert, Depotgewicht und dem Gewinn oder Verlust in Euro im gewählten Zeitraum (gerechnet mit heutigen Mengen). Antippen öffnet den Coin. 30 und 90 Tage brauchen die geladene Kurshistorie.</p>`;
@@ -1473,15 +1477,15 @@ function drawMktX(){{const h=MK.stabH,ok=h&&h.length>30&&vis("stRows");$("sbLab"
  {const a=(MK.dom||[]).slice().sort((p,q)=>p.t-q.t),ok=a.length>=2&&vis("capRows");$("domLab").hidden=!ok;$("domFig").hidden=!ok;if(ok&&vis("domC"))plotL("domC",[{n:"Bitcoin",col:"#FF9F0A",pts:a.map(p=>({t:p.t,v:p.b}))}].concat(a.filter(p=>p.e!==undefined).length>=2?[{n:"Übrige Altcoins",col:"#34C759",pts:a.filter(p=>p.e!==undefined).map(p=>({t:p.t,v:Math.max(0,100-p.b-p.e-p.s)}))}]:[]),v=>v.toLocaleString("de-DE",{maximumFractionDigits:1})+" %",{G:44})}}
 
 /* ---------- Rendite: Beitrag, Verteilung im Zeitverlauf, Risiko ---------- */
-function drawCtb(){$("ctR").innerHTML=chipsH([["7","7 T"],["30","30 T"],["90","90 T"]],VZ.ct,"ct");const N=+VZ.ct,rows=D.map(d=>{const p=pAgo(d,N);return p>0&&d.p>0?{d,e:d.v-d.q*p,r:(d.p/p-1)*100}:null}).filter(Boolean);
+function drawCtb(){$("ctR").innerHTML=chipsH([["7","7 T"],["30","30 T"],["90","90 T"]],VZ.ct,"ct");const N=+VZ.ct,rows=D.map(d=>{const p=pAgo(d,N);return p>0&&d.p>0?{d,e:pnlSince(d,Date.now()/1000-N*86400,p),r:(d.p/p-1)*100}:null}).filter(Boolean);
  if(!rows.length){$("ctB").innerHTML='<div class="sub">Die Kurshistorie lädt noch.</div>';$("ctS").textContent="";return}
  const tot=rows.reduce((a,r)=>a+r.e,0),up=rows.filter(r=>r.e>0).sort((a,b)=>b.e-a.e).slice(0,6),dn=rows.filter(r=>r.e<0).sort((a,b)=>a.e-b.e).slice(0,6).reverse(),mx=Math.max(...up.concat(dn).map(r=>Math.abs(r.e)),1),m=v=>S.hide?"••••":sg(v,0)+" €";
  $("ctB").innerHTML=up.concat(dn).map(r=>dbar(`<b>${r.d.t}</b>`,r.e,mx,m(r.e)+`<small>${sg(r.r)} %</small>`,"#34C759","#FF3B30")).join("");
- $("ctS").innerHTML=`Alle ${rows.length} Positionen zusammen: <b class="${cls(tot)}">${m(tot)}</b> in ${N} Tagen. Gezeigt sind die je sechs größten Gewinner und Verlierer in Euro, gerechnet mit heutigen Mengen.`}
+ $("ctS").innerHTML=`Alle ${rows.length} Positionen zusammen: <b class="${cls(tot)}">${m(tot)}</b> in ${N} Tagen. Gezeigt sind die je sechs größten Gewinner und Verlierer in Euro, ${qNote()}.`}
 $("ctR").addEventListener("click",e=>{const b=e.target.closest("[data-ct]");if(b){VZ.ct=b.dataset.ct;drawCtb()}});
 function drawDrift(){if(!vis("drC"))return;const s=$("drC"),W=s.clientWidth,H=s.clientHeight,today=dayN(Date.now()),gs=["A","B","C","D"],cov=D.filter(d=>PH[d.t]&&PH[d.t].p&&PH[d.t].p.length>30);
  if(cov.length<D.length*.5){s.innerHTML="";$("drInfo").innerHTML='<span class="sub">Die Kurshistorie lädt noch.</span>';return}
- const days=[];for(let k=today-363;k<=today;k+=3){const v={A:0,B:0,C:0,D:0};cov.forEach(d=>{const h=PH[d.t],p=k===today?d.p:h.p[Math.max(0,Math.min(h.p.length-1,k-h.d0))];v[d.g]+=d.q*p});const T=v.A+v.B+v.C+v.D;if(T>0)days.push({k,s:gs.map(g=>v[g]/T*100)})}
+ const days=[];for(let k=today-363;k<=today;k+=3){const v={A:0,B:0,C:0,D:0};cov.forEach(d=>{const h=PH[d.t],p=k===today?d.p:h.p[Math.max(0,Math.min(h.p.length-1,k-h.d0))];v[d.g]+=(k===today?d.q:jqOf(d,k*86400+86399))*p});const T=v.A+v.B+v.C+v.D;if(T>0)days.push({k,s:gs.map(g=>v[g]/T*100)})}
  if(days.length<3){s.innerHTML="";return}const G=34,pt=8,pb=20,pw=W-G,ph=H-pt-pb,x=i=>i/(days.length-1)*pw,y=v=>pt+(1-v/100)*ph;let g="",base=days.map(()=>0);
  gs.forEach((gk,gi)=>{const top=days.map((d,i)=>base[i]+d.s[gi]);if(top.some((v,i)=>v-base[i]>0)){g+=`<path d="M${top.map((v,i)=>x(i).toFixed(1)+","+y(v).toFixed(1)).join(" L")} L${base.map((v,i)=>x(i).toFixed(1)+","+y(v).toFixed(1)).reverse().join(" L")} Z" fill="${C[gk]}" stroke="var(--card)" stroke-width="1"/>`}base=top});
  g+=[0,25,50,75,100].map(v=>`<text x="${W-2}" y="${(y(v)+3.5).toFixed(1)}" text-anchor="end">${v} %</text>`).join("")+[0,.5,1].map(f=>{const d=days[Math.round(f*(days.length-1))];return`<text x="${(f*pw).toFixed(1)}" y="${H-5}" text-anchor="${f===0?"start":f===1?"end":"middle"}">${new Date(d.k*864e5).toLocaleDateString("de-DE",{month:"short",year:"2-digit"})}</text>`}).join("");
@@ -1985,6 +1989,41 @@ function day1(){const N=25,o=new Array(N).fill(0);let any=false,fine=0,tot=0;D.f
 const chartPts35=chartPts;
 chartPts=function(mode){if(mode!=="1d")return chartPts35(mode);const r=day1();if(!r)return{pts:null,note:"Die Tagesansicht erscheint nach dem ersten Sync."};const now=S.at||Date.now(),N=r.o.length;
  return{pts:r.o.map((v,i)=>({t:now-(N-1-i)/(N-1)*864e5,v})),lab:"in 24 Stunden",note:"Letzte 24 Stunden bis zum letzten Sync: heutige Mengen mal Stundenkurse von CoinGecko. Anfang und Ende sind je Coin auf den 24-Stunden-Wert und den aktuellen Kurs von CoinGecko gesetzt, der Verlauf dazwischen folgt den Stundenkursen"+(r.fine<90?" (für "+Math.round(100-r.fine)+" % des Depots nur in 3,5-Stunden-Schritten – nach dem nächsten Sync feiner)":"")+". Zeigt das ganze Depot über alle Plattformen; Käufe von heute sind nicht herausgerechnet."}};
+/* ===== v36: echte Mengen zu jedem Zeitpunkt + Einklappen ===== */
+let JQC=null,JQK="";
+function jqIdx(){const k=hasJr()?JR.tx.length+"|"+JR.tx[JR.tx.length-1][0]:"";if(k===JQK)return JQC;JQK=k;JQC=null;if(!k)return null;const M={};
+ JR.tx.slice().sort((a,b)=>a[0]-b[0]).forEach(r=>{const[ts,ty,t,q,e,f]=r;let dq=0,fl=0;
+  if(ty==="buy"){dq=q;fl=(e||0)+(f||0)}else if(ty==="earn"||ty==="in")dq=q;else if(ty==="sell"){dq=-q;fl=-((e||0)-(f||0))}else if(ty==="out"||ty==="fee")dq=-q;
+  if(!dq&&!fl)return;const a=M[t]||(M[t]={ts:[],q:[],f:[]}),L=a.ts.length;a.ts.push(ts);a.q.push(Math.max(0,(L?a.q[L-1]:0)+dq));a.f.push((L?a.f[L-1]:0)+fl)});
+ JQC=M;return M}
+function jAt(a,ts,k){let lo=0,hi=a.ts.length-1,r=-1;while(lo<=hi){const m=(lo+hi)>>1;if(a.ts[m]<=ts){r=m;lo=m+1}else hi=m-1}return r<0?0:a[k][r]}
+const jqOf=(d,ts)=>{const M=jqIdx();return M&&M[d.t]?jAt(M[d.t],ts,"q"):d.q},jflOf=(d,t0,t1)=>{const M=jqIdx();return M&&M[d.t]?jAt(M[d.t],t1,"f")-jAt(M[d.t],t0,"f"):0};
+function pnlSince(d,ts0,p0){if(!(p0>0)||!(d.p>0))return 0;const now=Date.now()/1000,M=jqIdx();if(!M||!M[d.t])return d.q*(d.p-p0);return jqOf(d,now)*d.p-jqOf(d,ts0)*p0-jflOf(d,ts0,now)}
+function pnlR(d,N,r){return pnlSince(d,Date.now()/1000-N*86400,d.p/(1+r/100))}
+function pnl24(d){return typeof d.c==="number"&&isFinite(d.c)&&d.c>-100?pnlR(d,1,d.c):0}
+function d24pnl(T){if(!hasJr())return T-D.reduce((a,d)=>a+(typeof d.c==="number"?d.v/(1+d.c/100):d.v),0);return D.reduce((a,d)=>a+pnl24(d),0)}
+const qNote=()=>hasJr()?"Mengen zu jedem Zeitpunkt laut Journal; Käufe und Verkäufe im Zeitraum sind herausgerechnet":"gerechnet mit heutigen Mengen";
+/* 7 T und 1 T mit den Mengen des jeweiligen Zeitpunkts */
+function serJ(N,span,getSp,anchor){const now=Date.now()/1000,end=(S.at||Date.now())/1000,o=new Array(N).fill(0);let any=false,fl=0;
+ D.forEach(d=>{const sp=getSp(d),b=usd(d);fl+=jflOf(d,now-span,now);if(!sp||!(b>0)||!(sp[0]>0)||!(sp[sp.length-1]>0)){for(let i=0;i<N;i++)o[i]+=jqOf(d,end-(N-1-i)/(N-1)*span)*d.p;return}any=true;const L=sp.length-1,[ka,kb]=anchor(d,sp,b);
+  for(let i=0;i<N;i++){const w=i/(N-1),x=w*L,i0=Math.floor(x),f=x-i0,p=sp[i0]+(sp[Math.min(L,i0+1)]-sp[i0])*f,ts=end-(N-1-i)/(N-1)*span;o[i]+=jqOf(d,ts)*p*Math.exp((1-w)*ka+w*kb)*S.fx}});
+ return any?{o,fl}:null}
+const chartPts36=chartPts;
+chartPts=function(mode){if(!hasJr()||(mode!=="1d"&&mode!=="7d"))return chartPts36(mode);const one=mode==="1d",span=(one?1:7)*86400,N=one?25:48;
+ const r=one?serJ(N,span,d=>{const h=S.sp24&&S.sp24[d.t];if(h&&h.length>=13)return h;const s=S.spark[d.t];return s&&s.length>14?s.slice(Math.round((s.length-1)*6/7)):null},(d,sp,b)=>{const c=typeof d.c==="number"&&isFinite(d.c)&&d.c>-99?d.c:null;return[c===null?0:Math.log(b/(1+c/100)/sp[0]),Math.log(b/sp[sp.length-1])]})
+  :serJ(N,span,d=>{const s=S.spark[d.t];return s&&s.length>1?s:null},(d,sp,b)=>[0,Math.log(b/sp[sp.length-1])]);
+ if(!r)return chartPts36(mode);const end=S.at||Date.now();
+ return{pts:r.o.map((v,i)=>({t:end-(N-1-i)/(N-1)*span*1000,v})),fl:r.fl,lab:one?"in 24 Stunden":"in 7 Tagen",note:(one?"Letzte 24 Stunden in Stundenschritten":"Letzte 7 Tage, alle 3,5 Stunden ein Wert")+": an jedem Punkt die Mengen, die du laut Journal zu diesem Zeitpunkt hattest, mal den damaligen Kurs. Käufe erscheinen als Sprung im Verlauf; die Veränderung oben rechnet sie heraus (netto gekauft im Zeitraum: "+(S.hide?"••••":eur(r.fl,0))+"). Ende ist der letzte Sync."}};
+/* Einklappen */
+S.col=S.col&&typeof S.col==="object"?S.col:{};
+function colInit(){const idx={};document.querySelectorAll("section").forEach(sec=>{const h=sec.querySelector(":scope>h2");if(!h||/^(empty|.*Empty)$/.test(sec.id||""))return;const v=sec.closest("[data-v]"),sb=sec.closest("[data-s]"),g=(v?v.dataset.v:"")+"|"+(sb?sb.dataset.s:"");
+ const k=g+"|"+(h.id||h.textContent.trim().slice(0,40));sec.dataset.ck=k;h.classList.add("ch");h.setAttribute("role","button");h.setAttribute("tabindex","0");idx[g]=(idx[g]||0)+1;const dflt=!/^(home|pos)\|/.test(g)&&idx[g]>2;
+ const z=S.col[k]===undefined?dflt:!!S.col[k];sec.classList.toggle("cz",z);h.setAttribute("aria-expanded",String(!z))})}
+function colTog(h){const sec=h.parentElement,z=!sec.classList.contains("cz");sec.classList.toggle("cz",z);h.setAttribute("aria-expanded",String(!z));S.col[sec.dataset.ck]=z?1:0;save();if(!z)setTimeout(drawViz,30)}
+document.addEventListener("click",e=>{const h=e.target.closest("section>h2.ch");if(!h||e.target.closest("button,a,input,select,label"))return;colTog(h)});
+document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.matches&&e.target.matches("section>h2.ch")){e.preventDefault();colTog(e.target)}});
+colInit();
+window.__dbg=()=>({D,ALL});
 applySub();
 render();bgRender();
 {let v="home";try{v=sessionStorage.getItem("depot-view")||"home"}catch(e){}setView(D.length?v:"home")}
