@@ -303,6 +303,27 @@ section.cz>:not(h2){display:none!important}section.cz>h2{margin-bottom:0}section
 .vtr.op .vtd{display:flex!important;align-items:flex-start}.vtd>span{display:block}.vtd i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}.vtd b{color:var(--ink);font-weight:600}
 .vtd .lnk{color:var(--acc,#007AFF);margin-top:2px}
 
+
+/* v41 */
+.pcSvg{width:100%;display:block;touch-action:pan-y;-webkit-user-select:none;user-select:none;overflow:visible}
+.pcG{stroke:var(--ln);stroke-width:1;stroke-dasharray:2 4}
+.pcY,.pcX{font-size:10px;fill:var(--mut);font-variant-numeric:tabular-nums;font-weight:500;letter-spacing:.01em}
+.pcY{paint-order:stroke;stroke:var(--card);stroke-width:3px;stroke-linejoin:round}
+.csc .pcY{stroke:var(--csb)}
+:root{--csb:light-dark(#F2F2F7,#2C2C2E)}
+.pcR{font-size:10px;fill:#fff;font-weight:600}
+.pcSl{stroke:var(--ink);stroke-width:1;opacity:.3}
+.pcE{font-size:13px;fill:var(--mut)}
+#chart{overflow:visible}
+.csh{margin:4px 0 14px}.csv{font-size:34px;font-weight:700;letter-spacing:-.02em;line-height:1.1}.css{font-size:14px;color:var(--mut);margin-top:4px}
+.csc{background:var(--csb);border-radius:18px;padding:10px 12px 12px;margin:0 0 12px}
+.csTop .chips{margin:0}
+.csRd{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin:12px 2px 4px;font-variant-numeric:tabular-nums;min-height:44px}.csRd b{font-size:22px;font-weight:700;letter-spacing:-.01em}.csRd span{font-size:15px;font-weight:600}.csRd small{flex-basis:100%;font-size:12px;color:var(--mut)}
+.csRg{margin-top:6px}
+.csL{display:flex;gap:12px;flex-wrap:wrap;align-items:center;font-size:12px;margin-top:10px;color:var(--mut)}.csL i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:-1px}.csL i.dsh{width:14px;height:0;border-top:2px dashed #8E8E93;border-radius:0;vertical-align:3px}
+.csg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 4px}.cst{background:var(--fill);border-radius:14px;padding:10px 12px;min-width:0}.cst span{font-size:12px;color:var(--mut);display:block}.cst b{font-size:17px;font-weight:650;display:block;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}.cst small{display:block;font-size:11.5px;color:var(--mut);margin-top:1px;line-height:1.3}
+svg text{font-variant-numeric:tabular-nums}
+svg text[fill="var(--mut)"]{font-size:10px;font-weight:500}
 </style>
 </head>
 <body>
@@ -932,13 +953,13 @@ function drawChart(){if(D.length&&D[0].v===undefined)calc();const s=$("chart"),W
  const c=chartPts(mode);$("chartNote").textContent=c.note;CH=null;
  if(c.pts&&c.pts.some(p=>!isFinite(p.v)||!isFinite(p.t)))c.pts=null;
  if(!c.pts||!W){s.innerHTML="";$("chartMid").textContent="";$("chartD").textContent="";return}
- const pts=c.pts,vs=pts.map(p=>p.v),mn=Math.min(...vs),mx=Math.max(...vs),ax=nice(Math.min(mn,...(c.inv||[]).map(p=>p.v)),Math.max(mx,...(c.inv||[]).map(p=>p.v)),4),G=52,pt=8,pb=20,pw=W-G,ph=H-pt-pb,t0=pts[0].t,t1=pts[pts.length-1].t;
+ const pts=c.pts,vs=pts.map(p=>p.v),mn=Math.min(...vs),mx=Math.max(...vs),ax=nice(Math.min(mn,...(c.inv||[]).map(p=>p.v)),Math.max(mx,...(c.inv||[]).map(p=>p.v)),4),G=0,pt=8,pb=20,pw=W-G,ph=H-pt-pb,t0=pts[0].t,t1=pts[pts.length-1].t;
  const x=t=>(t-t0)/((t1-t0)||1)*pw,y=v=>pt+(ax.hi-v)/((ax.hi-ax.lo)||1)*ph;
  const f=vs[0],l=vs[vs.length-1],col=l>=f?"#34C759":"#FF3B30";
- const dec=ax.stp<1?2:0,yl=v=>S.hide?"••••":v.toLocaleString("de-DE",{minimumFractionDigits:dec,maximumFractionDigits:dec})+" €";
- let g=ax.t.map(v=>`<line x1="0" x2="${pw}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" stroke="var(--ln)" stroke-width="1"/><text x="${W-2}" y="${(y(v)+3.5).toFixed(1)}" text-anchor="end">${yl(v)}</text>`).join("");
+ const yl=v=>S.hide?"••••":axF(v,ax.stp);
+ let g=ax.t.map(v=>`<line class="pcG" x1="0" x2="${pw}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}"/><text class="pcY" x="${W-2}" y="${(y(v)-4).toFixed(1)}" text-anchor="end">${yl(v)}</text>`).join("");
  const span=t1-t0,xf=t=>{const d=new Date(t);return span<2*864e5?d.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"}):span>200*864e5?d.toLocaleDateString("de-DE",{month:"short",year:"2-digit"}):d.toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit"})};
- g+=[0,1,2,3].map(i=>{const t=t0+span*i/3;return`<text x="${(i/3*pw).toFixed(1)}" y="${H-5}" text-anchor="${i===0?"start":i===3?"end":"middle"}">${xf(t)}</text>`}).join("");
+ g+=[0,1,2,3].map(i=>{const t=t0+span*i/3;return`<text class="pcX" x="${(i/3*pw).toFixed(1)}" y="${H-5}" text-anchor="${i===0?"start":i===3?"end":"middle"}">${xf(t)}</text>`}).join("");
  const P=pts.map(p=>[+x(p.t).toFixed(1),+y(p.v).toFixed(1)]),bot=(pt+ph).toFixed(1);
  let dp="M"+P[0][0]+","+P[0][1];
  if(P.length<3||(mode==="hist"&&P.length<=40))dp+=P.slice(1).map(q=>" L"+q[0]+","+q[1]).join("");
@@ -1125,8 +1146,8 @@ const SGR=[["f","Frühindikatoren (7 Tage) · 30 %"],["t","Trend (30 Tage) · 50
 function asiCalc(){const sg5=signals(),c01=v=>Math.max(0,Math.min(100,v)),ok=x=>x[4]!==null&&isFinite(x[4]),cmp=sg5.filter(x=>ok(x)&&x[5]!=="d"),mean=a=>a.length?a.reduce((s,x)=>s+c01(x[4]),0)/a.length:null,gm={};let ws=0,wv=0;["f","t","u"].forEach(g=>{gm[g]=mean(cmp.filter(x=>x[5]===g));if(gm[g]!==null){ws+=AW[g];wv+=AW[g]*gm[g]}});return{sg5,cmp,gm,c01,ok,mean,idx:ws>0&&cmp.length>=3?wv/ws:null}}
 const SC=["#8E8E93","#34C759","#FF9F0A","#FF3B30"],SL=["offen","spricht dafür","neutral","spricht dagegen"];
 function miniPlot(id,pts,fy,col){const s=$(id),W=s.clientWidth,H=s.clientHeight;if(!pts||pts.length<2||!W){s.innerHTML="";return}
- const vs=pts.map(p=>p.v),ax=nice(Math.min(...vs),Math.max(...vs),3),G=58,pt=8,pb=20,pw=W-G,ph=H-pt-pb,t0=pts[0].t,t1=pts[pts.length-1].t,x=t=>(t-t0)/((t1-t0)||1)*pw,y=v=>pt+(ax.hi-v)/((ax.hi-ax.lo)||1)*ph,bot=(pt+ph).toFixed(1);
- let g=`<defs><linearGradient id="g${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${col}" stop-opacity=".28"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></linearGradient></defs>`+ax.t.map(v=>`<line x1="0" x2="${pw}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" stroke="var(--ln)" stroke-width="1"/><text x="${W-2}" y="${(y(v)+3.5).toFixed(1)}" text-anchor="end">${fy(v,ax.stp)}</text>`).join("");
+ const vs=pts.map(p=>p.v),ax=nice(Math.min(...vs),Math.max(...vs),3),G=0,pt=8,pb=20,pw=W-G,ph=H-pt-pb,t0=pts[0].t,t1=pts[pts.length-1].t,x=t=>(t-t0)/((t1-t0)||1)*pw,y=v=>pt+(ax.hi-v)/((ax.hi-ax.lo)||1)*ph,bot=(pt+ph).toFixed(1);
+ let g=`<defs><linearGradient id="g${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${col}" stop-opacity=".28"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></linearGradient></defs>`+ax.t.map(v=>`<line class="pcG" x1="0" x2="${pw}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}"/><text class="pcY" x="${W-2}" y="${(y(v)-4).toFixed(1)}" text-anchor="end">${fy(v,ax.stp)}</text>`).join("");
  g+=[0,1,2].map(i=>`<text x="${(i/2*pw).toFixed(1)}" y="${H-5}" text-anchor="${i===0?"start":i===2?"end":"middle"}">${new Date(t0+(t1-t0)*i/2).toLocaleDateString("de-DE",t1-t0>200*864e5?{month:"short",year:"2-digit"}:{day:"2-digit",month:"2-digit"})}</text>`).join("");
  const dp="M"+pts.map(p=>x(p.t).toFixed(1)+","+y(p.v).toFixed(1)).join(" L");
  s.innerHTML=g+`<path d="${dp} L${pw.toFixed(1)},${bot} L0,${bot} Z" fill="url(#g${id})"/><path d="${dp}" fill="none" stroke="${col}" stroke-width="2" stroke-linejoin="round"/><circle cx="${x(t1).toFixed(1)}" cy="${y(vs[vs.length-1]).toFixed(1)}" r="3.5" fill="${col}"/>`}
@@ -1141,7 +1162,7 @@ function drawK(){const s=$("kChart"),W=s.clientWidth,H=s.clientHeight;
  $("kNote").textContent=KR==="7"?"4-Stunden-Kerzen in Euro.":KR==="30"?"Tageskerzen in Euro, aus 4-Stunden-Kerzen zusammengefasst.":"4-Tages-Kerzen in Euro. Feinere Kerzen liefert die kostenlose Schnittstelle für ein Jahr nicht.";
  const c=candles();KD=null;if(!c||!W){s.innerHTML="";$("kInfo").textContent=c?"":"Kerzen erscheinen nach dem Sync.";return}
  const ax=nice(Math.min(...c.map(x=>x[3])),Math.max(...c.map(x=>x[2])),4),G=62,pt=8,pb=20,pw=W-G,ph=H-pt-pb,n=c.length,bw=Math.max(1.5,pw/n*.62),y=v=>pt+(ax.hi-v)/((ax.hi-ax.lo)||1)*ph,xc=i=>(i+.5)*pw/n;
- let g=ax.t.map(v=>`<line x1="0" x2="${pw}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" stroke="var(--ln)" stroke-width="1"/><text x="${W-2}" y="${(y(v)+3.5).toFixed(1)}" text-anchor="end">${v.toLocaleString("de-DE",{maximumFractionDigits:0})} €</text>`).join("");
+ let g=ax.t.map(v=>`<line class="pcG" x1="0" x2="${pw}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}"/><text class="pcY" x="${W-2}" y="${(y(v)+3.5).toFixed(1)}" text-anchor="end">${axF(v,ax.stp)}</text>`).join("");
  const df=t=>new Date(t).toLocaleDateString("de-DE",KR==="365"?{month:"short",year:"2-digit"}:{day:"2-digit",month:"2-digit"});
  g+=[0,1,2].map(i=>{const k=Math.round(i/2*(n-1));return`<text x="${(i/2*pw).toFixed(1)}" y="${H-5}" text-anchor="${i===0?"start":i===2?"end":"middle"}">${df(c[k][0])}</text>`}).join("");
  g+=c.map((k,i)=>{const up=k[4]>=k[1],col=up?"#34C759":"#FF3B30",top=y(Math.max(k[1],k[4])),hh=Math.max(1,Math.abs(y(k[1])-y(k[4])));return`<line x1="${xc(i).toFixed(1)}" x2="${xc(i).toFixed(1)}" y1="${y(k[2]).toFixed(1)}" y2="${y(k[3]).toFixed(1)}" stroke="${col}" stroke-width="1.2"/><rect x="${(xc(i)-bw/2).toFixed(1)}" y="${top.toFixed(1)}" width="${bw.toFixed(1)}" height="${hh.toFixed(1)}" rx="${Math.min(1.5,bw/3).toFixed(1)}" fill="${col}"/>`}).join("");
@@ -1268,13 +1289,13 @@ function applySub(){["mkt","ana","plan","jrn"].forEach(v=>{$(v+"Sub").innerHTML=
 const PL={};
 function plotL(id,ser,fy,o){o=o||{};const s=$(id),W=s.clientWidth,H=s.clientHeight;ser=(ser||[]).filter(x=>x.pts&&x.pts.length>1);if(!ser.length||!W){s.innerHTML="";PL[id]=null;return}
  const all=ser.flatMap(x=>x.pts.map(p=>p.v));let mn=Math.min(...all),mx=Math.max(...all);if(o.zero==="top")mx=Math.max(mx,0);if(o.min!==undefined)mn=Math.min(mn,o.min);if(o.max!==undefined)mx=Math.max(mx,o.max);if(o.base!==undefined){mn=Math.min(mn,o.base);mx=Math.max(mx,o.base)}
- const ax=nice(mn,mx,o.ticks||3),G=o.G||46,pt=10,pb=20,pw=W-G,ph=H-pt-pb,t0=Math.min(...ser.map(x=>x.pts[0].t)),t1=Math.max(...ser.map(x=>x.pts[x.pts.length-1].t)),x=t=>(t-t0)/((t1-t0)||1)*pw,y=v=>pt+(ax.hi-v)/((ax.hi-ax.lo)||1)*ph;
- let g=ax.t.map(v=>`<line x1="0" x2="${pw}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" stroke="var(--ln)" stroke-width="1"/><text x="${W-2}" y="${(y(v)+3.5).toFixed(1)}" text-anchor="end">${fy(v,ax.stp)}</text>`).join("");
+ const ax=nice(mn,mx,o.ticks||3),G=0,pt=10,pb=20,pw=W-G,ph=H-pt-pb,t0=Math.min(...ser.map(x=>x.pts[0].t)),t1=Math.max(...ser.map(x=>x.pts[x.pts.length-1].t)),x=t=>(t-t0)/((t1-t0)||1)*pw,y=v=>pt+(ax.hi-v)/((ax.hi-ax.lo)||1)*ph;
+ let g=ax.t.map(v=>`<line class="pcG" x1="0" x2="${pw}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}"/><text class="pcY" x="${W-2}" y="${(y(v)-4).toFixed(1)}" text-anchor="end">${fy(v,ax.stp)}</text>`).join("");
  if(o.base!==undefined)g+=`<line x1="0" x2="${pw}" y1="${y(o.base).toFixed(1)}" y2="${y(o.base).toFixed(1)}" stroke="var(--mut)" stroke-width="1" stroke-dasharray="2 3"/>`;
  const lf=t1-t0>200*864e5?{month:"short",year:"2-digit"}:{day:"2-digit",month:"2-digit"};
- g+=[0,1,2].map(i=>`<text x="${(i/2*pw).toFixed(1)}" y="${H-5}" text-anchor="${i===0?"start":i===2?"end":"middle"}">${new Date(t0+(t1-t0)*i/2).toLocaleDateString("de-DE",lf)}</text>`).join("");
+ g+=[0,1,2].map(i=>`<text class="pcX" x="${(i/2*pw).toFixed(1)}" y="${H-5}" text-anchor="${i===0?"start":i===2?"end":"middle"}">${new Date(t0+(t1-t0)*i/2).toLocaleDateString("de-DE",lf)}</text>`).join("");
  ser.forEach((q,k)=>{const dp="M"+q.pts.map(p=>x(p.t).toFixed(1)+","+y(p.v).toFixed(1)).join(" L"),l=q.pts[q.pts.length-1],f=q.pts[0];
-  if(q.area){const yb=(q.area==="top"?y(Math.min(ax.hi,0)):pt+ph).toFixed(1);g+=`<path d="${dp} L${x(l.t).toFixed(1)},${yb} L${x(f.t).toFixed(1)},${yb} Z" fill="${q.col}" opacity=".16"/>`}
+  if(q.area){const yb=(q.area==="top"?y(Math.min(ax.hi,0)):pt+ph).toFixed(1);g+=`<defs><linearGradient id="${id}A${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${q.col}" stop-opacity=".26"/><stop offset=".9" stop-color="${q.col}" stop-opacity="0"/></linearGradient></defs><path d="${dp} L${x(l.t).toFixed(1)},${yb} L${x(f.t).toFixed(1)},${yb} Z" fill="url(#${id}A${k})"/>`}
   g+=`<path d="${dp}" fill="none" stroke="${q.col}" stroke-width="${q.w||2}" stroke-linejoin="round" stroke-linecap="round"${q.dash?` stroke-dasharray="${q.dash}"`:""}/><circle cx="${x(l.t).toFixed(1)}" cy="${y(l.v).toFixed(1)}" r="3.5" fill="${q.col}" stroke="var(--card)" stroke-width="1.5"/>`});
  g+=`<g id="${id}X" visibility="hidden"><line y1="${pt}" y2="${(pt+ph).toFixed(1)}" stroke="var(--mut)" stroke-width="1" stroke-dasharray="3 3"/>${ser.map(q=>`<circle r="4" fill="var(--card)" stroke="${q.col}" stroke-width="2"/>`).join("")}</g>`;
  s.innerHTML=g;PL[id]={ser,x,y,pw,o};
@@ -1474,7 +1495,7 @@ function autoSync(){if(!S.auto||document.hidden||!D.length||S.bgOff)return;const
 $("autoCb").checked=!!S.auto;$("autoCb").addEventListener("change",e=>{S.auto=e.target.checked;save();if(S.auto)autoSync()});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(autoSync,600)});setInterval(autoSync,60e3);setTimeout(autoSync,1200);
 $("wdBtn").addEventListener("click",async()=>{const txt=JSON.stringify({app:"depot-widget",at:new Date().toISOString(),coins:D.map(d=>[d.t,d.id,d.q])});try{await navigator.clipboard.writeText(txt);dmsg("Für das Widget kopiert. Jetzt Scriptable öffnen und das Widget-Skript einmal starten.")}catch(e){$("box").value=txt;$("box").focus();$("box").select();dmsg("Text steht im Feld – bitte kopieren, dann Scriptable öffnen und das Skript starten.")}});
-const VER="40",VERD="29.11.2026";
+const VER="41",VERD="29.11.2026";
 function drawMv(pass){const P=[["1","24 h",8],["7","7 T",20],["30","30 T",40],["90","90 T",60]],cur=P.find(p=>p[0]===UI.mp)||P[0],N=+cur[0];
  $("srt").innerHTML=P.map(f=>`<button type="button" class="chip" data-s="${f[0]}" aria-pressed="${cur[0]===f[0]}">${f[1]}</button>`).join("");$("qnote").hidden=true;
  const rows=D.filter(pass).map(d=>{const r=retN(d,N);return{d,r,e:r!==null&&isFinite(r)&&r>-100?pnlR(d,N,r):0}}),tot=rows.reduce((a,x)=>a+x.e,0),ok=rows.filter(x=>x.r!==null&&isFinite(x.r)),up=ok.filter(x=>x.r>=0).sort((a,b)=>b.r-a.r),dn=ok.filter(x=>x.r<0).sort((a,b)=>a.r-b.r),no=rows.filter(x=>x.r===null||!isFinite(x.r)),srt=ok.map(x=>x.r).sort((a,b)=>a-b),med=srt.length?(srt[Math.floor((srt.length-1)/2)]+srt[Math.ceil((srt.length-1)/2)])/2:null,bt=btcRet(N);
@@ -2116,7 +2137,7 @@ function drawAge(){const b=$("agB");if(!b||!b.offsetParent)return;if(!hasJr()){b
  T=T||1;b.innerHTML=stackH(V.map((x,i)=>({v:x.v,c:AGB[i][2]})))+V.map((x,i)=>lrow(AGB[i][2],AGB[i][1],Object.entries(x.ts).sort((a,b)=>b[1]-a[1]).slice(0,4).map(e=>e[0]).join(", ")||"–",x.v/T*100,S.hide?"••••":eur(x.v,0))).join("")}
 /* --- Lebenszeichen --- */
 S.vt=S.vt&&typeof S.vt==="object"?S.vt:{};S.rkh=S.rkh&&typeof S.rkh==="object"?S.rkh:{};S.ll=S.ll&&typeof S.ll==="object"?S.ll:{};
-function vtSet(t,c){try{const rk=Number(c.market_cap_rank)||0;S.vt[t]=[rk,Number(c.ath_change_percentage),String(c.ath_date||"").slice(0,10),Number(c.circulating_supply)||0,Number(c.total_supply)||0,Number(c.max_supply)||0];
+function vtSet(t,c){try{const rk=Number(c.market_cap_rank)||0;S.vt[t]=[rk,Number(c.ath_change_percentage),String(c.ath_date||"").slice(0,10),Number(c.circulating_supply)||0,Number(c.total_supply)||0,Number(c.max_supply)||0,Number(c.ath)||0,Number(c.atl)||0,String(c.ath_date||"").slice(0,10),String(c.atl_date||"").slice(0,10)];
  if(rk>0){const td=dayN(Date.now()),h=S.rkh[t]=Array.isArray(S.rkh[t])?S.rkh[t]:[];if(h.length&&h[h.length-1][0]===td)h[h.length-1][1]=rk;else h.push([td,rk]);while(h.length>120)h.shift()}}catch(e){}}
 const LLF={AAVE:"aave",MORPHO:"morpho",COMP:"compound-finance",ENA:"ethena",SYRUP:"maple",CLEAR:"clearpool",ONDO:"ondo-finance",ZRO:"layerzero",PYTH:"pyth-network",W:"wormhole",LINK:"chainlink",GRT:"the-graph",STABLE:"stable",PLUME:"plume",TRADE:"polytrade",POLYX:"polymesh",AKT:"akash-network",FIL:"filecoin",TAO:"bittensor",XDP:"xdp"};
 let llBusy=false,LLCH=null;
@@ -2171,6 +2192,84 @@ const drawViz38=drawViz;
 drawViz=function(){drawViz38();if(!D.length)return;const v=document.body.dataset.view;if(v==="ana"){const s=SUB.ana;if(s==="ret")drawRd();if(s==="nar")drawSk();if(s==="ant"){drawSz38();drawAge()}if(s==="vt"){drawVt();setTimeout(llRun,400)}}};
 setTimeout(()=>{if(!S.bgOff)llRun()},15000);
 window.__dbg38=()=>({S,SUBS,SUB});
+
+/* ===== v41: Chart-Engine, neues Coin-Blatt ===== */
+const axF=(v,stp)=>{const a=Math.abs(v);if(a>=1e6)return(v/1e6).toLocaleString("de-DE",{maximumFractionDigits:a>=1e7?0:1})+" Mio. €";if(a>=1e4)return(v/1e3).toLocaleString("de-DE",{maximumFractionDigits:a>=1e5?0:1})+" Tsd. €";const dec=stp>=1?0:Math.min(8,Math.max(0,Math.ceil(-Math.log10(stp))));return v.toLocaleString("de-DE",{minimumFractionDigits:dec,maximumFractionDigits:dec})+" €"};
+function niceAx(lo,hi,n){if(!(hi>lo)){const p=Math.abs(lo)*.05||1;lo-=p;hi+=p}const raw=(hi-lo)/n,m=Math.pow(10,Math.floor(Math.log10(raw))),f=raw/m,stp=(f<1.5?1:f<3?2:f<7?5:10)*m,a=Math.floor(lo/stp)*stp,b=Math.ceil(hi/stp)*stp,t=[];for(let v=a;v<=b+stp/2;v+=stp)t.push(+v.toPrecision(12));return{lo:a,hi:b,stp,t}}
+let PCN=0;
+function proChart(svg,cfg){const W=svg.clientWidth||svg.parentNode.clientWidth||340,H=cfg.H||220,pt=8,pb=22,ph=H-pt-pb,T=cfg.t,n=T.length;svg.setAttribute("viewBox",`0 0 ${W} ${H}`);svg.style.height=H+"px";
+ if(n<2){svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" class="pcE">${cfg.empty||"Noch keine Daten für diesen Zeitraum"}</text>`;return null}
+ const all=[];cfg.ser.forEach(s=>s.v.forEach(v=>{if(isFinite(v)&&v!==null)all.push(v)}));(cfg.refs||[]).forEach(r=>{if(isFinite(r.v)&&r.v>0&&r.fit)all.push(r.v)});
+ let lo=Math.min(...all),hi=Math.max(...all);if(cfg.zero)lo=Math.min(0,lo);const ax=niceAx(cfg.zero&&lo>=0?0:lo-(hi-lo)*.04,hi+(hi-lo)*.06,4),t0=T[0],t1=T[n-1];
+ const x=t=>(t-t0)/((t1-t0)||1)*(W-2)+1,y=v=>pt+(ax.hi-v)/((ax.hi-ax.lo)||1)*ph,id="pc"+(++PCN);
+ let g="<defs>"+cfg.ser.map((s,k)=>s.area?`<linearGradient id="${id}g${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${s.col}" stop-opacity=".26"/><stop offset=".85" stop-color="${s.col}" stop-opacity="0"/></linearGradient>`:"").join("")+"</defs>";
+ g+=ax.t.filter(v=>v>=ax.lo&&v<=ax.hi).map(v=>`<line class="pcG" x1="0" x2="${W}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}"/><text class="pcY" x="${W-2}" y="${(y(v)-4).toFixed(1)}" text-anchor="end">${S.hide?"••••":axF(v,ax.stp)}</text>`).join("");
+ const span=t1-t0,xf=cfg.tfmt||(t=>{const d=new Date(t);return span<2.5*864e5?d.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"}):span>200*864e5?d.toLocaleDateString("de-DE",{month:"short",year:"2-digit"}):d.toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit"})});
+ g+=[0,1,2,3].map(i=>`<text class="pcX" x="${(i===0?2:i===3?W-2:i/3*W).toFixed(1)}" y="${H-6}" text-anchor="${i===0?"start":i===3?"end":"middle"}">${xf(t0+span*i/3)}</text>`).join("");
+ const path=(v,step)=>{let d="",on=false;for(let i=0;i<n;i++){const q=v[i];if(q===null||!isFinite(q)){on=false;continue}const X=x(T[i]).toFixed(1),Y=y(q).toFixed(1);if(!on){d+="M"+X+","+Y;on=true}else{if(step)d+=" H"+X;d+=" L"+X+","+Y}}return d};
+ (cfg.refs||[]).forEach(r=>{if(!(isFinite(r.v))||r.v<ax.lo||r.v>ax.hi)return;const Y=y(r.v).toFixed(1),tw=r.lab.length*5.6+12;g+=`<line x1="0" x2="${W}" y1="${Y}" y2="${Y}" stroke="${r.col}" stroke-width="1.2" stroke-dasharray="5 4" opacity=".9"/><rect x="2" y="${(+Y-9).toFixed(1)}" width="${tw.toFixed(0)}" height="17" rx="8.5" fill="${r.col}"/><text class="pcR" x="${(2+tw/2).toFixed(1)}" y="${(+Y+3.6).toFixed(1)}" text-anchor="middle">${esc(r.lab)}</text>`});
+ cfg.ser.forEach((s,k)=>{const d=path(s.v,s.step);if(!d)return;if(s.area){let i0=s.v.findIndex(v=>v!==null&&isFinite(v)),i1=n-1;while(i1>0&&!(s.v[i1]!==null&&isFinite(s.v[i1])))i1--;g+=`<path d="${d} L${x(T[i1]).toFixed(1)},${(pt+ph).toFixed(1)} L${x(T[i0]).toFixed(1)},${(pt+ph).toFixed(1)} Z" fill="url(#${id}g${k})"/>`}
+  g+=`<path d="${d}" fill="none" stroke="${s.col}" stroke-width="${s.w||2}" ${s.dash?`stroke-dasharray="${s.dash}"`:""} stroke-linejoin="round" stroke-linecap="round"/>`});
+ (cfg.marks||[]).forEach(m=>{if(m.t<t0||m.t>t1||!isFinite(m.v))return;g+=`<circle cx="${x(m.t).toFixed(1)}" cy="${y(Math.max(ax.lo,Math.min(ax.hi,m.v))).toFixed(1)}" r="${m.r||4.5}" fill="${m.col}" stroke="var(--card)" stroke-width="1.8"/>`});
+ const s0=cfg.ser[0],lv=s0.v[n-1];if(lv!==null&&isFinite(lv))g+=`<circle cx="${x(t1).toFixed(1)}" cy="${y(lv).toFixed(1)}" r="9" fill="${s0.col}" opacity=".16"/><circle cx="${x(t1).toFixed(1)}" cy="${y(lv).toFixed(1)}" r="3.6" fill="${s0.col}" stroke="var(--card)" stroke-width="1.5"/>`;
+ g+=`<g class="pcS" visibility="hidden"><line class="pcSl" y1="${pt}" y2="${(pt+ph).toFixed(1)}"/>${cfg.ser.map(s=>`<circle r="4.5" fill="var(--card)" stroke="${s.col}" stroke-width="2.2"/>`).join("")}</g><rect class="pcO" x="0" y="0" width="${W}" height="${H}" fill="transparent"/>`;
+ svg.innerHTML=g;const sc=svg.querySelector(".pcS"),sl=sc.querySelector("line"),cs=[...sc.querySelectorAll("circle")];
+ const pick=e=>{const r=svg.getBoundingClientRect(),px=(e.clientX-r.left)*W/r.width;let bi=0,bd=1e9;for(let i=0;i<n;i++){const dd=Math.abs(x(T[i])-px);if(dd<bd){bd=dd;bi=i}}const X=x(T[bi]).toFixed(1);sl.setAttribute("x1",X);sl.setAttribute("x2",X);cfg.ser.forEach((s,k)=>{const v=s.v[bi];if(v===null||!isFinite(v)){cs[k].setAttribute("visibility","hidden");return}cs[k].setAttribute("visibility","visible");cs[k].setAttribute("cx",X);cs[k].setAttribute("cy",y(v).toFixed(1))});sc.setAttribute("visibility","visible");if(cfg.onScrub)cfg.onScrub(bi)};
+ const end=()=>{sc.setAttribute("visibility","hidden");if(cfg.onScrub)cfg.onScrub(null)};
+ svg.onpointerdown=e=>{pick(e)};svg.onpointermove=e=>{if(e.pointerType==="mouse"||e.buttons||e.pressure>0)pick(e)};svg.onpointerup=svg.onpointerleave=svg.onpointercancel=end;
+ return{x,y,ax}}
+/* --- Daten je Coin --- */
+const jrCoinTx=t=>JR&&JR.tx?JR.tx.filter(r=>r[2]===t).sort((a,b)=>a[0]-b[0]):[];
+function posAt(tx){const L=[];let i=0;return ts=>{for(;i<tx.length&&tx[i][0]<=ts;i++){const r=tx[i],q=r[3];if(r[1]==="buy"||r[1]==="earn"||r[1]==="in")L.push({q,c:r[1]==="buy"?(r[4]||0)+(r[5]||0):r[1]==="earn"?(r[4]||0):(r[4]||0)});else if(r[1]==="sell"||r[1]==="out"||r[1]==="fee"){let k=q;while(k>1e-12&&L.length){const l=L[0],u=Math.min(k,l.q);l.c-=l.c*u/l.q;l.q-=u;k-=u;if(l.q<=1e-12)L.shift()}}}let q=0,c=0;L.forEach(l=>{q+=l.q;c+=l.c});return{q,c}}}
+function coinSer(d,rng){const now=Date.now(),out={t:[],p:[]};
+ if(rng==="7"){const s=S.spark&&S.spark[d.t];if(s&&s.length>1){const N=s.length-1;s.forEach((v,i)=>{out.t.push(now-(N-i)/N*7*864e5);out.p.push(v*S.fx)});out.p[N]=d.p;return out}}
+ const h=PH[d.t];if(!h||!h.p||h.p.length<2)return out;const N=+rng||365,from=Math.max(0,h.p.length-1-N);for(let i=from;i<h.p.length;i++){out.t.push((h.d0+i)*864e5+12*36e5);out.p.push(h.p[i])}
+ if(out.t.length&&dayN(now)>h.d0+h.p.length-1){out.t.push(now);out.p.push(d.p)}else if(out.t.length){out.t[out.t.length-1]=now;out.p[out.p.length-1]=d.p}return out}
+VZ.cs=VZ.cs||"p";VZ.csr=VZ.csr||"90";
+const csDate=(t,sp)=>{const d=new Date(t);return d.toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit",year:"numeric"})+(sp<10*864e5?", "+d.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"}):"")};
+function drawCS(){const svg=$("csC"),d=SHT&&by(SHT);if(!svg||!d)return;const hasJ=hasJr()&&jrCoinTx(d.t).length>0,mode=hasJ?VZ.cs:"p",rng=VZ.csr;
+ $("csM").innerHTML=chipsH([["p","Kurs"],["v","Meine Position"]],mode,"csm");$("csR").innerHTML=chipsH([["7","7 T"],["30","30 T"],["90","90 T"],["365","1 J"]],rng,"csr");
+ if(!hasJ){const b=$("csM").querySelector('[data-csm="v"]');if(b){b.disabled=true;b.title="braucht Käufe im Journal"}}
+ const s=coinSer(d,rng),rd=$("csRd"),lg=$("csL");let cfg;
+ if(mode==="p"){const up=s.p.length>1&&s.p[s.p.length-1]>=s.p[0],col=up?"#34C759":"#FF3B30",tx=jrCoinTx(d.t),c=(JC||(JC=jrCalc()))[d.t],avg=c&&!c.unk&&c.q>1e-9&&c.cost>0?c.cost/c.q:null;
+  const marks=tx.filter(r=>(r[1]==="buy"||r[1]==="sell")&&r[4]>0&&r[3]>0).map(r=>({t:r[0]*1000,v:r[4]/r[3],col:r[1]==="buy"?"#0A84FF":"#FF9F0A",r:Math.max(3.5,Math.min(7,2.5+Math.sqrt(r[4])/3))}));
+  const nb=marks.filter(m=>m.col==="#0A84FF"&&m.t>=s.t[0]).length,ns=marks.filter(m=>m.col!=="#0A84FF"&&m.t>=s.t[0]).length;
+  const base=()=>{if(s.p.length<2){rd.innerHTML="";return}const f=s.p[0],l=s.p[s.p.length-1];rd.innerHTML=`<b>${prc(l)}</b><span class="${cls(l-f)}">${sg((l/f-1)*100,2)} %</span><small>${{"7":"7 Tage","30":"30 Tage","90":"90 Tage","365":"1 Jahr"}[rng]}</small>`};
+  cfg={t:s.t,H:230,ser:[{v:s.p,col,area:true,w:2.2}],refs:avg?[{v:avg,col:"#8E8E93",lab:"Einstand "+prc(avg),fit:false}]:[],marks,onScrub:i=>{if(i===null)return base();const f=s.p[0],v=s.p[i];rd.innerHTML=`<b>${prc(v)}</b><span class="${cls(v-f)}">${sg((v/f-1)*100,2)} %</span><small>${csDate(s.t[i],s.t[s.t.length-1]-s.t[0])}</small>`}};
+  base();lg.innerHTML=(nb||ns)?`<span><i style="background:#0A84FF"></i>Kauf (${nb})</span><span><i style="background:#FF9F0A"></i>Verkauf (${ns})</span><span class="sub">Punktgröße nach Betrag</span>`:`<span class="sub">Keine eigenen Käufe oder Verkäufe in diesem Zeitraum</span>`}
+ else{const tx=jrCoinTx(d.t),at=posAt(tx),V=[],Cc=[];s.t.forEach((t,i)=>{const z=at(t/1000);V.push(z.q*s.p[i]);Cc.push(z.c)});if(V.length){V[V.length-1]=d.v}
+  const col="#0A84FF",cc="#8E8E93";
+  const show=i=>{const v=V[i],c=Cc[i],g=v-c;rd.innerHTML=`<b>${S.hide?"••••":eur(v,0)}</b><span class="${cls(g)}">${S.hide?"":sg(g,0)+" €"}${c>0?" ("+sg(g/c*100,1)+" %)":""}</span><small>${i===V.length-1?"heute":csDate(s.t[i],s.t[s.t.length-1]-s.t[0])} · Einstand ${S.hide?"••••":eur(c,0)}</small>`};
+  cfg={t:s.t,H:230,zero:true,ser:[{v:V,col,area:true,w:2.2},{v:Cc,col:cc,w:1.6,dash:"5 4",step:true}],onScrub:i=>show(i===null?V.length-1:i)};
+  if(V.length)show(V.length-1);lg.innerHTML=`<span><i style="background:${col}"></i>Wert deiner Position</span><span><i class="dsh"></i>Einstand der gehaltenen Stücke</span>`}
+ proChart(svg,cfg)}
+document.addEventListener("click",e=>{const m=e.target.closest("[data-csm]");if(m&&!m.disabled){VZ.cs=m.dataset.csm;drawCS();return}const r=e.target.closest("[data-csr]");if(r){VZ.csr=r.dataset.csr;drawCS()}});
+/* --- Coin-Blatt neu --- */
+const sheetHTML41=sheetHTML;
+sheetHTML=function(d){const h=sheetHTML41(d),box=document.createElement("div");box.innerHTML=h;const q=s=>box.querySelector(s);
+ [".shv",".d24",".shs",".sg"].forEach(s=>{const e=q(s);if(e)e.remove()});
+ [...box.querySelectorAll(".cl")].forEach(c=>{if(/^Kurs 1 Jahr mit deinen/.test(c.textContent)){let n=c.nextElementSibling;if(n&&n.tagName.toLowerCase()==="svg"){const e=n.nextElementSibling;n.remove();if(e&&e.classList.contains("elg"))e.remove()}c.remove()}});
+ const c=(JR&&JR.tx&&(JC||(JC=jrCalc()))[d.t])||null,avg=c&&!c.unk&&c.q>1e-9&&c.cost>0?c.cost/c.q:null,gv=avg?d.v-d.q*avg:null,vt=S.vt&&S.vt[d.t],mk=S.mk&&S.mk[d.t],hd=S.hide,m=(v,k=0)=>hd?"••••":eur(v,k);
+ const dd=s=>s?new Date(s+"T12:00:00").toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit",year:"numeric"}):"";
+ const ath=vt&&vt[6]>0?vt[6]:null,atl=vt&&vt[7]>0?vt[7]:null;
+ const tile=(l,v,s,c2)=>`<div class="cst"><span>${l}</span><b class="${c2||""}">${v}</b>${s?`<small>${s}</small>`:""}</div>`;
+ const tiles=[tile("Kurs",prc(d.p),`<span class="${cls(d.c)}">${sg(d.c,2)} %</span> in 24 h`),tile("Bestand",hd?"••••":qty(d.q)+" "+d.t,pc(d.sh)+" des Depots"),
+  tile("Einstand je Stück",avg?prc(avg):"–",avg?`Kurs ${sg((d.p/avg-1)*100,1)} % dazu`:"ohne Journal unbekannt"),tile("Offen",gv===null?"–":(hd?"••••":sg(gv,0)+" €"),gv===null?"":(avg?sg((d.p/avg-1)*100,1)+" % auf den Einstand":""),gv===null?"":cls(gv)),
+  tile("Allzeithoch",ath?prc(ath):"–",ath?`${dd(vt[8]||vt[2])} · Kurs ${sg((d.p/ath-1)*100,0)} %`:"nach dem nächsten Sync"),tile("Allzeittief",atl?prc(atl):"–",atl?`${dd(vt[9])} · Kurs ${sg((d.p/atl-1)*100,0)} %`:"nach dem nächsten Sync"),
+  tile("Marktwert",mk&&mk[0]>0?(mk[0]>=1e3?(mk[0]/1e3).toLocaleString("de-DE",{maximumFractionDigits:2})+" Mrd. €":Math.round(mk[0]).toLocaleString("de-DE")+" Mio. €"):"–",vt&&vt[0]?"Rang "+vt[0]:""),tile("Im Umlauf",mk&&mk[1]>0?pc(mk[0]/mk[1]*100,0):"–","der Gesamtmenge")].join("");
+ const hero=`<div class="csh"><div class="csv num">${m(d.v,2)}</div><div class="css">${gv!==null?`<span class="${cls(gv)}">${hd?"••••":sg(gv,0)+" €"} (${sg((d.p/avg-1)*100,1)} %)</span> seit Kauf · `:""}<span class="${cls(d.c)}">${sg(d.c,2)} %</span> heute</div></div>
+<div class="csc"><div class="csTop"><div class="chips seg" id="csM"></div></div><div class="csRd" id="csRd"></div><svg id="csC" class="pcSvg" role="img" aria-label="Verlauf"></svg><div class="chips seg csRg" id="csR"></div><div class="csL" id="csL"></div></div>
+<div class="csg">${tiles}</div>`;
+ const hh=q(".shh");if(hh)hh.insertAdjacentHTML("afterend",hero);else box.insertAdjacentHTML("afterbegin",hero);
+ return box.innerHTML};
+new MutationObserver(()=>{if($("csC"))requestAnimationFrame(drawCS)}).observe($("shC"),{childList:true});
+window.addEventListener("resize",()=>{if(SHT&&$("csC"))drawCS()});
+/* --- Rendite-Chart auf die neue Engine --- */
+const drawRd41=drawRd;
+drawRd=function(){drawRd41();const s=$("rdC");if(!s||!$("rdBox")||$("rdBox").hidden)return;const R=rdGet();if(!R)return;const n=R.n,T=[],st=Math.max(1,Math.floor(n/240)),ix=[];for(let k=0;k<n;k+=st)ix.push(k);if(ix[ix.length-1]!==n-1)ix.push(n-1);ix.forEach(k=>T.push((R.w.d0+k)*864e5));
+ s.classList.add("pcSvg");s.removeAttribute("preserveAspectRatio");const pick=a=>ix.map(k=>a[k]),V=pick(R.V),B=pick(R.bv),I=pick(R.inv),m=v=>S.hide?"••••":eur(v,0),lg=$("rdLeg"),base=lg.innerHTML;
+ proChart(s,{t:T,H:210,zero:true,ser:[{v:V,col:"#0A84FF",area:true,w:2.2},{v:B,col:"#FF9F0A",w:1.8},{v:I,col:"#8E8E93",w:1.5,dash:"5 4",step:true}],onScrub:i=>{if(i===null){lg.innerHTML=base;return}lg.innerHTML=`<span class="sub">${new Date(T[i]).toLocaleDateString("de-DE")}</span><span><i style="background:#0A84FF"></i>Depot ${m(V[i])}</span><span><i style="background:#FF9F0A"></i>Bitcoin ${m(B[i])}</span><span>- - eingezahlt ${m(I[i])}</span>`}});
+ lg.innerHTML=lg.innerHTML.replace(/var\(--e1\)/g,"#0A84FF").replace(/var\(--e2\)/g,"#FF9F0A")};
 
 applySub();
 render();bgRender();
