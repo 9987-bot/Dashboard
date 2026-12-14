@@ -56,7 +56,7 @@ h2{font-size:16px;font-weight:600;margin:0 0 8px}
 .tabs button{flex:1;min-height:54px;border:0;background:none;color:var(--mut);font-size:11px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0}
 .tabs button[aria-current=page]{color:var(--ink);font-weight:600}
 .tabs svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-body[data-view=home] [data-v]:not([data-v=home]),body[data-view=pos] [data-v]:not([data-v=pos]),body[data-view=ana] [data-v]:not([data-v=ana]),body[data-view=mkt] [data-v]:not([data-v=mkt]),body[data-view=data] [data-v]:not([data-v=data]),body[data-view=plan] [data-v]:not([data-v=plan]),body[data-view=jrn] [data-v]:not([data-v=jrn]){display:none}
+body[data-view=home] [data-v]:not([data-v=home]),body[data-view=pos] [data-v]:not([data-v=pos]),body[data-view=ana] [data-v]:not([data-v=ana]),body[data-view=mkt] [data-v]:not([data-v=mkt]),body[data-view=data] [data-v]:not([data-v=data]),body[data-view=plan] [data-v]:not([data-v=plan]),body[data-view=jrn] [data-v]:not([data-v=jrn]),body[data-view=wis] [data-v]:not([data-v=wis]){display:none}
 .gd{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px}
 .stale{color:var(--dn)}
 .pbar{height:4px;border-radius:2px;background:var(--soft);overflow:hidden;margin-top:6px}.pbar>i{display:block;height:4px;background:var(--mut)}
@@ -168,6 +168,34 @@ textarea,.a input,.qf input{border:0;border-radius:10px;background:var(--fill)}
 @media(prefers-reduced-motion:no-preference){[data-v]{animation:fin .28s ease}@keyframes fin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}#sync:disabled svg{animation:rot .9s linear infinite}@keyframes rot{to{transform:rotate(360deg)}}}
 @media(prefers-reduced-motion:reduce){#sheet,#shBg,.st,#bar{transition:none}}
 .soff{display:none!important}
+/* Wissen */
+.wint{font-size:13px;color:var(--mut);margin:0 0 10px;line-height:1.4}
+.wly{padding:10px 0;border-top:.5px solid var(--ln)}.wly:first-of-type{border-top:0}
+.wlh b{font-size:15px;display:block}.wlh span{font-size:12px;color:var(--mut);display:block;margin-bottom:6px;line-height:1.35}
+.wnp{display:flex;align-items:center;gap:8px;width:100%;border:0;background:none;padding:6px 0 4px;color:var(--ink);font-size:14px;font-weight:600;text-align:left}
+.wnp i{width:10px;height:10px;border-radius:3px;background:var(--n)}.wnp span{margin-left:auto;color:var(--mut);font-weight:500;font-variant-numeric:tabular-nums}
+.wcs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:4px}
+.wc{display:inline-flex;align-items:center;gap:0;min-height:32px;padding:0 10px 0 6px;border-radius:999px;border:0;background:var(--fill);box-shadow:inset 3px 0 0 var(--g);color:var(--ink);font-size:13px}
+.wc .ci{margin-right:5px}.wc b{font-weight:600}.wc span{margin-left:6px;color:var(--mut);font-size:12px;font-variant-numeric:tabular-nums}.wc.wo{opacity:.55}
+.wnet{overflow:visible;width:100%;height:auto;max-height:300px;display:block;margin:0 auto 6px}.wnet line{stroke:var(--mut);stroke-opacity:.35;stroke-width:1.6}
+.wnet g{cursor:pointer}.wnet circle{stroke:var(--card);stroke-width:2}.wnet .wv{font-size:10px;font-weight:700;fill:#fff;text-anchor:middle}.wnet .wl{font-size:11px;font-weight:600;fill:var(--ink);text-anchor:middle}
+.wsy{padding:9px 0;border-top:.5px solid var(--ln)}.wsy>div{display:flex;align-items:center;gap:6px;margin-bottom:3px}.wsy>div span{color:var(--mut)}.wsy p{margin:0;font-size:13px;line-height:1.4}
+.wtg{border:0;border-radius:6px;padding:3px 8px;font-size:12px;font-weight:600;color:var(--ink);background:color-mix(in srgb,var(--n) 22%,transparent);min-height:26px}
+.wrw{display:flex;align-items:center;gap:10px;width:100%;border:0;border-top:.5px solid var(--ln);background:none;color:var(--ink);text-align:left;padding:10px 0;font-size:14px}
+.wrw:first-of-type{border-top:0}.wrw>div{flex:1}.wrw .ci{width:28px;height:28px;margin:0}.wrw .sub{font-size:12px;line-height:1.35}
+.wdg{flex:none;font-weight:600;font-variant-numeric:tabular-nums;color:var(--mut);font-size:13px}
+.wdot{display:inline-block;width:12px;height:12px;border-radius:4px;flex:none;margin-right:6px;vertical-align:-1px}.wdot.lg{width:36px;height:36px;border-radius:10px;margin:0}
+.wbk{display:inline-flex;align-items:center;gap:2px;border:0;background:none;color:var(--acc);font-size:15px;padding:0 0 10px;min-height:32px}
+.wbk svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.whd{display:flex;align-items:center;gap:12px;margin-bottom:10px}.whd .ci.lg{width:44px;height:44px;margin:0}
+.wtags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;align-items:center}
+.wkp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:6px}.wkp>div{background:var(--fill);border-radius:12px;padding:8px 12px}.wkp span{display:block;font-size:12px;color:var(--mut)}.wkp b{font-size:16px;font-variant-numeric:tabular-nums}
+.wsec{padding:12px 0 2px;border-top:.5px solid var(--ln);margin-top:10px}.wsec p{margin:0 0 8px;font-size:14px;line-height:1.5}
+.wh{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.3px;color:var(--mut);margin-bottom:6px;display:flex;align-items:center;gap:8px}
+.wh em{font-style:normal;text-transform:none;letter-spacing:0;font-weight:600;font-size:11px;padding:2px 6px;border-radius:5px;background:#FAEEDA;color:#633806}
+.wln{display:flex;align-items:center;gap:10px;padding:4px 0;font-size:13px;line-height:1.35}.wln .wc{flex:none}
+.wq{width:100%;font:inherit;font-size:16px;padding:9px 12px;border:0;border-radius:10px;background:var(--fill);color:var(--ink);margin-bottom:4px}
+
 .subn{margin-top:12px}
 .ab2{grid-template-columns:150px minmax(0,1fr) 30px}
 .fig.tall{height:330px}.fig.xs{height:120px}.fig.sq{height:300px}
@@ -868,6 +896,8 @@ svg text[fill="var(--mut)"]{font-size:10px;font-weight:500}
 <textarea id="box" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
 <p class="note">Mengen änderst du auch direkt: unter „Positionen“ eine Zeile antippen. Ein Backup enthält Mengen, Kurse, Einstellungen, Kursmarken, Ziele und die eigenen Aufzeichnungen (Depotverlauf, Altcoin-Index, Marktkapitalisierung, Marktanteile). Die geladene Kurshistorie ist nicht enthalten, sie lässt sich neu laden. Eine Recherche-Datei („research“) aktualisiert Bewertungsgrundlagen, Tagesbericht und Coin-Notizen; sie ändert keine Mengen.</p>
 </section>
+<div class="chips seg subn" id="wisSub" data-v="wis"></div>
+<div id="wisBox" data-v="wis"></div>
 </div>
 <div id="shBg" hidden></div>
 <div id="sheet" role="dialog" aria-modal="true" aria-labelledby="shT" hidden><div class="grab"></div><div id="shC"></div></div>
@@ -878,7 +908,9 @@ svg text[fill="var(--mut)"]{font-size:10px;font-weight:500}
 <button type="button" data-tab="ana"><svg viewBox="0 0 24 24" aria-hidden="true"><line x1="6" y1="20" x2="6" y2="11"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="18" y1="20" x2="18" y2="14"/></svg>Analyse</button>
 <button type="button" data-tab="plan"><svg viewBox="0 0 24 24" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><circle cx="9" cy="7" r="2.2"/><line x1="4" y1="12" x2="20" y2="12"/><circle cx="15" cy="12" r="2.2"/><line x1="4" y1="17" x2="20" y2="17"/><circle cx="8" cy="17" r="2.2"/></svg>Planen</button>
 <button type="button" data-tab="jrn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h11a1 1 0 0 1 1 1v15H7a1 1 0 0 1-1-1z"/><line x1="9.5" y1="9" x2="14.5" y2="9"/><line x1="9.5" y1="13" x2="14.5" y2="13"/></svg>Journal</button>
+<button type="button" data-tab="wis"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5c2.5-1 5-1 8 .8v13c-3-1.8-5.5-1.8-8-.8z"/><path d="M20 5.5c-2.5-1-5-1-8 .8v13c3-1.8 5.5-1.8 8-.8z"/></svg>Wissen</button>
 </nav>
+<script src="wissen.js"></script>
 <script>
 {
 const SV="CoinGecko";
@@ -1085,8 +1117,8 @@ $("shC").addEventListener("change",e=>{const t=e.target.dataset&&e.target.datase
 $("hideBtn").addEventListener("click",()=>{S.hide=!S.hide;save();render();if(SHT)$("shC").innerHTML=sheetHTML(by(SHT))});
 $("cm").addEventListener("click",e=>{const b=e.target.closest("[data-m]");if(b){MODE=b.dataset.m;drawChart();if(/^\d+$/.test(MODE))hStart()}});
 {const c=$("chart");c.addEventListener("pointerdown",chartTouch);c.addEventListener("pointermove",chartTouch);c.addEventListener("pointerleave",chartLeave);c.addEventListener("pointerup",e=>{if(e.pointerType!=="mouse")setTimeout(chartLeave,1500)});c.addEventListener("pointercancel",chartLeave)}
-const VT={home:"Übersicht",pos:"Positionen",mkt:"Markt",ana:"Analyse",plan:"Planen",jrn:"Journal",data:"Daten"};
-function setView(v){if(!VT[v])v="home";document.body.dataset.view=v;$("barT").textContent=VT[v]||"";closeSheet();$("tabs").querySelectorAll("[data-tab]").forEach(b=>{if(b.dataset.tab===v)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});try{sessionStorage.setItem("depot-view",v)}catch(e){}window.scrollTo(0,0);if(v==="home")drawChart();if(v==="mkt")renderMarket();if(v==="data")bgRender();drawViz()}
+const VT={home:"Übersicht",pos:"Positionen",mkt:"Markt",ana:"Analyse",plan:"Planen",jrn:"Journal",wis:"Wissen",data:"Daten"};
+function setView(v){if(!VT[v])v="home";document.body.dataset.view=v;$("barT").textContent=VT[v]||"";closeSheet();$("tabs").querySelectorAll("[data-tab]").forEach(b=>{if(b.dataset.tab===v)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});try{sessionStorage.setItem("depot-view",v)}catch(e){}window.scrollTo(0,0);if(v==="home")drawChart();if(v==="mkt")renderMarket();if(v==="wis")renderWis();if(v==="data")bgRender();drawViz()}
 $("tabs").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(b)setView(b.dataset.tab)});
 $("goData").addEventListener("click",()=>setView("data"));
 const ALT={CLEAR:"clearpool"};let GAP=Math.max(8000,Math.min(20000,+S.gap||8000)),hBusy=false,hTimer=null,limUntil=0;
@@ -1492,7 +1524,7 @@ function autoSync(){if(!S.auto||document.hidden||!D.length||S.bgOff)return;const
 $("autoCb").checked=!!S.auto;$("autoCb").addEventListener("change",e=>{S.auto=e.target.checked;save();if(S.auto)autoSync()});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(autoSync,600)});setInterval(autoSync,60e3);setTimeout(autoSync,1200);
 $("wdBtn").addEventListener("click",async()=>{const txt=JSON.stringify({app:"depot-widget",at:new Date().toISOString(),coins:D.map(d=>[d.t,d.id,d.q])});try{await navigator.clipboard.writeText(txt);dmsg("Für das Widget kopiert. Jetzt Scriptable öffnen und das Widget-Skript einmal starten.")}catch(e){$("box").value=txt;$("box").focus();$("box").select();dmsg("Text steht im Feld – bitte kopieren, dann Scriptable öffnen und das Skript starten.")}});
-const VER="42",VERD="29.11.2026";
+const VER="43",VERD="14.12.2026";
 function drawMv(pass){const P=[["1","24 h",8],["7","7 T",20],["30","30 T",40],["90","90 T",60]],cur=P.find(p=>p[0]===UI.mp)||P[0],N=+cur[0];
  $("srt").innerHTML=P.map(f=>`<button type="button" class="chip" data-s="${f[0]}" aria-pressed="${cur[0]===f[0]}">${f[1]}</button>`).join("");$("qnote").hidden=true;
  const rows=D.filter(pass).map(d=>{const r=retN(d,N);return{d,r,e:r!==null&&isFinite(r)&&r>-100?pnlR(d,N,r):0}}),tot=rows.reduce((a,x)=>a+x.e,0),ok=rows.filter(x=>x.r!==null&&isFinite(x.r)),up=ok.filter(x=>x.r>=0).sort((a,b)=>b.r-a.r),dn=ok.filter(x=>x.r<0).sort((a,b)=>a.r-b.r),no=rows.filter(x=>x.r===null||!isFinite(x.r)),srt=ok.map(x=>x.r).sort((a,b)=>a-b),med=srt.length?(srt[Math.floor((srt.length-1)/2)]+srt[Math.ceil((srt.length-1)/2)])/2:null,bt=btcRet(N);
@@ -2274,6 +2306,112 @@ drawRd=function(){drawRd41();const s=$("rdC");if(!s||!$("rdBox")||$("rdBox").hid
  s.classList.add("pcSvg");s.removeAttribute("preserveAspectRatio");const pick=a=>ix.map(k=>a[k]),V=pick(R.V),B=pick(R.bv),I=pick(R.inv),m=v=>S.hide?"••••":eur(v,0),lg=$("rdLeg"),base=lg.innerHTML;
  proChart(s,{t:T,H:210,zero:true,ser:[{v:V,col:"#0A84FF",area:true,w:2.2},{v:B,col:"#FF9F0A",w:1.8},{v:I,col:"#8E8E93",w:1.5,dash:"5 4",step:true}],onScrub:i=>{if(i===null){lg.innerHTML=base;return}lg.innerHTML=`<span class="sub">${new Date(T[i]).toLocaleDateString("de-DE")}</span><span><i style="background:#0A84FF"></i>Depot ${m(V[i])}</span><span><i style="background:#FF9F0A"></i>Bitcoin ${m(B[i])}</span><span>- - eingezahlt ${m(I[i])}</span>`}});
  lg.innerHTML=lg.innerHTML.replace(/var\(--e1\)/g,"#0A84FF").replace(/var\(--e2\)/g,"#FF9F0A")};
+
+/* ---------- Wissen: Landschaft, Narrative, Steckbriefe ---------- */
+const WI=window.WISSEN||{coin:{},nar:{},syn:[],stack:[]};
+const WZ={sub:"land",nar:null,coin:null,q:""};
+try{const s=JSON.parse(sessionStorage.getItem("depot-wis")||"{}");if(s&&["land","nar","coin"].includes(s.sub))Object.assign(WZ,{sub:s.sub,nar:s.nar||null,coin:s.coin||null})}catch(e){}
+const WSUB=[["land","Landschaft"],["nar","Narrative"],["coin","Coins"]];
+const WREL={n:"nutzt / baut auf",l:"liefert an",k:"Konkurrenz",z:"Zwilling / Partner-Token"};
+const wTick=()=>ALL.map(a=>a.t).filter(t=>WI.coin[t]);
+const wSh=t=>{const d=by(t);return d?d.sh:0};
+const wNarW=k=>wTick().filter(t=>narOf(t)===k).reduce((a,t)=>a+wSh(t),0);
+const wGrp=t=>{const a=ALL.find(x=>x.t===t);return a?a.g:"B"};
+const wChip=t=>{const g=wGrp(t),h=!!by(t);return`<button type="button" class="wc${h?"":" wo"}" data-wcoin="${esc(t)}" style="--g:${C[g]}">${ico(t)}<b>${esc(t)}</b>${h?`<span>${pc(wSh(t),1)}</span>`:""}</button>`};
+const wBack=(lab)=>`<button type="button" class="wbk" data-wback="1"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="15,5 8,12 15,19"/></svg>${esc(lab)}</button>`;
+const wP=(h,txt,ev)=>txt?`<div class="wsec"><div class="wh">${h}${ev?`<em>Einschätzung</em>`:""}</div><p>${esc(txt)}</p></div>`:"";
+function wSave(){try{sessionStorage.setItem("depot-wis",JSON.stringify({sub:WZ.sub,nar:WZ.nar,coin:WZ.coin}))}catch(e){}}
+
+function wNet(){
+ const ks=NAR.map(n=>n[0]),W=360,H=290,cx=180,cy=142,R=86,pos={},ang={};
+ ks.forEach((k,i)=>{const a=-Math.PI/2+i*2*Math.PI/ks.length;ang[k]=a;pos[k]=[cx+R*Math.cos(a),cy+R*Math.sin(a)]});
+ const mx=Math.max(1,...ks.map(wNarW));
+ let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Narrative und ihre Verbindungen" class="wnet">`;
+ WI.syn.forEach(e=>{const a=pos[e[0]],b=pos[e[1]];if(a&&b)s+=`<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}"/>`});
+ ks.forEach(k=>{const p=pos[k],w=wNarW(k),r=12+22*Math.sqrt(w/mx);s+=`<g data-wnar="${k}" role="button" tabindex="0"><circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${r.toFixed(1)}" fill="${NCOL[k]}"/><text x="${p[0].toFixed(1)}" y="${(p[1]+3.5).toFixed(1)}" class="wv">${Math.round(w)} %</text>${(()=>{const c=Math.cos(ang[k]),sn=Math.sin(ang[k]),lx=p[0]+(r+6)*c,ly=p[1]+(r+6)*sn+(sn>.3?9:sn<-.3?-3:4);return`<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" class="wl" style="text-anchor:${c>.3?"start":c<-.3?"end":"middle"}">${esc(narSh(k))}</text>`})()}</g>`});
+ return s+"</svg>"}
+
+function wLand(){
+ const n=wTick().length,held=wTick().filter(t=>by(t)).length;
+ let h=`<section><h2>Deine Krypto-Landschaft</h2><p class="wint">${held} Coins in ${NAR.length} Narrativen. Von unten nach oben: Ketten tragen alles, Daten und Brücken verbinden, darauf liegen die Werte, ganz oben die Anwendungen. Prozent = Anteil an deinem Depot.</p>`;
+ WI.stack.forEach(L=>{h+=`<div class="wly"><div class="wlh"><b>${esc(L[0])}</b><span>${esc(L[1])}</span></div>`;
+  L[2].forEach(k=>{const ts=wTick().filter(t=>narOf(t)===k).sort((a,b)=>wSh(b)-wSh(a));if(!ts.length)return;
+   h+=`<button type="button" class="wnp" data-wnar="${k}" style="--n:${NCOL[k]}"><i></i>${esc(narNm(k))}<span>${pc(wNarW(k),0)}</span></button><div class="wcs">${ts.map(wChip).join("")}</div>`});
+  h+=`</div>`});
+ h+=`<div class="lg" style="margin-top:8px">${["A","B","C","D"].map(g=>`<span><i style="background:${C[g]}"></i>${GN[g]}</span>`).join("")}</div></section>`;
+ h+=`<section><h2>Wie die Narrative zusammenspielen</h2>${wNet()}<p class="note" style="margin-top:0">Kreisgröße = Gewicht im Depot. Linie = direkte Abhängigkeit. Antippen öffnet das Narrativ.</p>`;
+ WI.syn.forEach(e=>{h+=`<div class="wsy"><div><button type="button" class="wtg" data-wnar="${e[0]}" style="--n:${NCOL[e[0]]}">${esc(narSh(e[0]))}</button><span>↔</span><button type="button" class="wtg" data-wnar="${e[1]}" style="--n:${NCOL[e[1]]}">${esc(narSh(e[1]))}</button></div><p>${esc(e[2])}</p></div>`});
+ h+=`</section>`;
+ const deg={};wTick().forEach(t=>WI.coin[t].rel.forEach(r=>{if(r[1]==="k"||!WI.coin[r[0]])return;deg[t]=(deg[t]||0)+1;deg[r[0]]=(deg[r[0]]||0)+1}));
+ const hub=Object.keys(deg).sort((a,b)=>deg[b]-deg[a]||wSh(b)-wSh(a)).slice(0,8);
+ h+=`<section><h2>Knotenpunkte in deinem Depot</h2><p class="wint">Coins mit den meisten Arbeitsbeziehungen (nutzt oder beliefert) zu anderen Coins in deinem Depot. Konkurrenz zählt nicht mit.</p>`;
+ hub.forEach(t=>{const c=WI.coin[t];h+=`<button type="button" class="wrw" data-wcoin="${t}">${ico(t)}<div><b>${esc(t)}</b> <span class="sub">${esc(c.k)}</span></div><span class="wdg">${deg[t]}</span></button>`});
+ return h+`</section>`}
+
+function wNarList(){
+ let h=`<section><h2>Die Narrative</h2><p class="wint">Antippen für Definition, Business Case, Treiber und Risiken.</p>`;
+ NAR.map(n=>n[0]).sort((a,b)=>wNarW(b)-wNarW(a)).forEach(k=>{const ts=wTick().filter(t=>narOf(t)===k),w=wNarW(k);
+  h+=`<button type="button" class="wrw" data-wnar="${k}"><span class="wdot" style="background:${NCOL[k]}"></span><div><b>${esc(narNm(k))}</b><div class="sub">${ts.length} Coins · ${esc((WI.nar[k]||{}).rolle||"")}</div><div class="bw" style="margin-top:6px"><div class="f" style="width:${Math.max(w,1)}%;background:${NCOL[k]}"></div></div></div><span class="wdg">${pc(w,0)}</span></button>`});
+ return h+`</section>`}
+
+function wNarDet(k){
+ const N=WI.nar[k]||{},ts=wTick().filter(t=>narOf(t)===k).sort((a,b)=>wSh(b)-wSh(a)),core=ts.filter(t=>K.has(t)&&by(t)).reduce((a,t)=>a+wSh(t),0),w=wNarW(k);
+ let h=`<section>${wBack("Narrative")}<div class="whd"><span class="wdot lg" style="background:${NCOL[k]}"></span><div><h2 style="margin:0">${esc(narNm(k))}</h2><div class="sub">${pc(w,1)} des Depots · ${ts.length} Coins${core?` · davon Kernnarrativ ${pc(core,1)}`:""}</div></div></div>`;
+ h+=wP("Definition",N.def)+wP("Business Case",N.biz)+wP("So funktioniert's",N.wie)+wP("Treiber",N.treib)+wP("Risiken",N.risk,1)+wP("Rolle in deiner Landschaft",N.rolle,1);
+ const sy=WI.syn.filter(e=>e[0]===k||e[1]===k);
+ if(sy.length){h+=`<div class="wsec"><div class="wh">Synergien</div>`;sy.forEach(e=>{const o=e[0]===k?e[1]:e[0];h+=`<div class="wsy"><div><button type="button" class="wtg" data-wnar="${o}" style="--n:${NCOL[o]}">${esc(narNm(o))}</button></div><p>${esc(e[2])}</p></div>`});h+=`</div>`}
+ h+=`<div class="wsec"><div class="wh">Deine Coins in diesem Narrativ</div>`;
+ ts.forEach(t=>{const c=WI.coin[t];h+=`<button type="button" class="wrw" data-wcoin="${t}">${ico(t)}<div><b>${esc(t)}</b> <span class="pl s${"ABCD".indexOf(wGrp(t))+1}">${GN[wGrp(t)]}</span><div class="sub">${esc(c.k)}</div></div><span class="wdg">${by(t)?pc(wSh(t),1):"–"}</span></button>`});
+ return h+`</div></section>`}
+
+function wCoinList(){
+ const q=WZ.q.trim().toLowerCase();
+ let h=`<section><h2>Alle Coins</h2><input class="wq" id="wQ" type="search" placeholder="Suchen: Ticker, Name, Thema" value="${esc(WZ.q)}" autocomplete="off" autocapitalize="off" spellcheck="false">`;
+ let any=false;
+ NAR.map(n=>n[0]).forEach(k=>{const ts=wTick().filter(t=>narOf(t)===k).filter(t=>{if(!q)return true;const c=WI.coin[t];return(t+" "+c.n+" "+c.k+" "+c.was).toLowerCase().includes(q)}).sort((a,b)=>wSh(b)-wSh(a));if(!ts.length)return;any=true;
+  h+=`<div class="h"><span><span class="wdot" style="background:${NCOL[k]}"></span>${esc(narNm(k))}</span><span>${pc(wNarW(k),0)}</span></div>`;
+  ts.forEach(t=>{const c=WI.coin[t];h+=`<button type="button" class="wrw" data-wcoin="${t}">${ico(t)}<div><b>${esc(t)}</b> <span class="sub">${esc(c.n)}</span><div class="sub">${esc(c.k)}</div></div><span class="wdg"><span class="pl s${"ABCD".indexOf(wGrp(t))+1}">${GN[wGrp(t)]}</span></span></button>`})});
+ if(!any)h+=`<p class="sub">Nichts gefunden.</p>`;
+ return h+`</section>`}
+
+function wCoinDet(t){
+ const c=WI.coin[t];if(!c)return wCoinList();
+ const d=by(t),g=wGrp(t),k=narOf(t),fl=typeof flagOf==="function"?flagOf(t):null,ins=typeof INST!=="undefined"&&INST[t];
+ let h=`<section>${wBack(WZ.nar?narNm(WZ.nar):"Coins")}<div class="whd">${ico(t,1)}<div style="flex:1"><h2 style="margin:0">${esc(t)} <span class="sub" style="font-weight:400">${esc(c.n)}</span></h2><div class="sub">${esc(c.k)}</div></div></div>`;
+ h+=`<div class="wtags"><span class="pl s${"ABCD".indexOf(g)+1}">${GN[g]}</span><button type="button" class="wtg" data-wnar="${k}" style="--n:${NCOL[k]||"#999"}">${esc(narNm(k))}</button>${K.has(t)?`<span class="pl s2">Kernnarrativ</span>`:""}</div>`;
+ if(d){const sc=d.sc||{};h+=`<div class="wkp"><div><span>Wert</span><b>${eur(d.v,0)}</b></div><div><span>Depotanteil</span><b>${pc(d.sh,1)}</b></div><div><span>Market Cap</span><b>${typeof mcTxt==="function"&&sc.mc?mcTxt(sc.mc):"–"}</b></div><div><span>Umlaufanteil</span><b>${sc.sup>0?pc(sc.sup,0):"–"}</b></div></div>`}
+ else h+=`<p class="sub">Derzeit keine Position.</p>`;
+ h+=wP("Was ist es",c.was)+wP("Business Case",c.biz)+wP("Token & Tokenomics",c.tok)+wP("Partner & Ökosystem",c.par)+wP("Konkurrenz",c.kon)+wP("Chancen",c.pro,1)+wP("Risiken",c.con,1);
+ if(ins||fl){h+=`<div class="wsec"><div class="wh">Aktuelle Daten aus der App</div>${ins?`<p>Traktion: ${esc(ins[1])}</p>`:""}${fl?`<p class="dn">Warnsignal: ${esc(fl[1])}</p>`:""}</div>`}
+ const out=c.rel.filter(r=>WI.coin[r[0]]),inn=wTick().filter(x=>x!==t).flatMap(x=>WI.coin[x].rel.filter(r=>r[0]===t&&!out.some(o=>o[0]===x)).map(r=>[x,r[1]==="l"?"n":r[1]==="n"?"l":r[1],r[2]]));
+ const rel=out.concat(inn);
+ if(rel.length){h+=`<div class="wsec"><div class="wh">Verknüpfungen im Depot</div>`;["n","l","z","k"].forEach(ty=>{const rs=rel.filter(r=>r[1]===ty);if(!rs.length)return;h+=`<div class="cl">${WREL[ty]}</div>`;rs.forEach(r=>{h+=`<div class="wln">${wChip(r[0])}<span>${esc(r[2])}</span></div>`})});h+=`</div>`}
+ const same=wTick().filter(x=>x!==t&&narOf(x)===k);
+ if(same.length)h+=`<div class="wsec"><div class="wh">Weitere Coins im Narrativ ${esc(narSh(k))}</div><div class="wcs">${same.map(wChip).join("")}</div></div>`;
+ if(d)h+=`<button type="button" class="btn" data-wsheet="${t}" style="width:100%;margin-top:14px">Kurs und Position öffnen</button>`;
+ h+=`<p class="note">Fakten aus Projektangaben und CoinGecko, Stand ${esc(WI.asof||"")}. Mit „Einschätzung“ markierte Abschnitte sind Bewertung, keine Fakten.</p>`;
+ return h+`</section>`}
+
+function renderWis(){
+ $("wisSub").innerHTML=chipsH(WSUB,WZ.sub,"wsub");
+ let h="";
+ if(WZ.coin&&WI.coin[WZ.coin])h=wCoinDet(WZ.coin);
+ else if(WZ.nar&&WI.nar[WZ.nar])h=wNarDet(WZ.nar);
+ else h=WZ.sub==="nar"?wNarList():WZ.sub==="coin"?wCoinList():wLand();
+ $("wisBox").innerHTML=h;
+ const q=$("wQ");if(q)q.addEventListener("input",()=>{WZ.q=q.value;const p=q.selectionStart;renderWis();const n=$("wQ");if(n){n.focus();try{n.setSelectionRange(p,p)}catch(e){}}});
+ wSave()}
+function wisOpen(t){WZ.coin=t;WZ.nar=null;WZ.sub="coin";if(document.body.dataset.view!=="wis")setView("wis");else{renderWis();window.scrollTo(0,0)}}
+$("wisSub").addEventListener("click",e=>{const b=e.target.closest("[data-wsub]");if(!b)return;WZ.sub=b.dataset.wsub;WZ.coin=null;WZ.nar=null;renderWis();window.scrollTo(0,0)});
+$("wisBox").addEventListener("click",e=>{const b=e.target.closest("[data-wcoin],[data-wnar],[data-wback],[data-wsheet]");if(!b)return;
+ if(b.dataset.wsheet){openSheet(b.dataset.wsheet);return}
+ if(b.dataset.wback){if(WZ.coin){WZ.coin=null}else WZ.nar=null;renderWis();window.scrollTo(0,0);return}
+ if(b.dataset.wcoin){if(WZ.coin)WZ.nar=null;WZ.coin=b.dataset.wcoin;if(!WZ.nar&&WZ.sub!=="coin")WZ.sub="coin";}
+ else if(b.dataset.wnar){WZ.nar=b.dataset.wnar;WZ.coin=null;WZ.sub="nar"}
+ renderWis();window.scrollTo(0,0)});
+$("wisBox").addEventListener("keydown",e=>{if(e.key!=="Enter")return;const g=e.target.closest("g[data-wnar]");if(g){WZ.nar=g.dataset.wnar;WZ.coin=null;WZ.sub="nar";renderWis()}});
+{const _sh=sheetHTML;sheetHTML=d=>_sh(d)+(WI.coin[d.t]?`<button type="button" class="btn" data-wopen="${d.t}" style="width:100%;margin-top:16px">Steckbrief ${esc(d.t)} öffnen</button>`:"")}
+$("shC").addEventListener("click",e=>{const b=e.target.closest("[data-wopen]");if(b){const t=b.dataset.wopen;closeSheet();wisOpen(t)}});
 
 applySub();
 render();bgRender();
