@@ -168,6 +168,7 @@ textarea,.a input,.qf input{border:0;border-radius:10px;background:var(--fill)}
 @media(prefers-reduced-motion:no-preference){[data-v]{animation:fin .28s ease}@keyframes fin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}#sync:disabled svg{animation:rot .9s linear infinite}@keyframes rot{to{transform:rotate(360deg)}}}
 @media(prefers-reduced-motion:reduce){#sheet,#shBg,.st,#bar{transition:none}}
 .soff{display:none!important}
+.bpk.p{box-shadow:inset 3px 0 0 var(--g),0 0 0 2px #34C759}.bpk.p span{color:#248A3D;font-weight:700}.bpk.x{opacity:.45;text-decoration:line-through}.bpk.x span{color:var(--dn)}
 /* Wissen */
 .wint{font-size:13px;color:var(--mut);margin:0 0 10px;line-height:1.4}
 .wly{padding:10px 0;border-top:.5px solid var(--ln)}.wly:first-of-type{border-top:0}
@@ -587,13 +588,20 @@ svg text[fill="var(--mut)"]{font-size:10px;font-weight:500}
 <section data-v="plan" data-s="buy">
 <h2>Nachkaufplan</h2>
 <div class="mkf" style="grid-template-columns:1fr"><label><span>Betrag, den du nachkaufen willst (€)</span><input id="byBud" type="number" inputmode="decimal" min="25" step="any"></label></div>
-<div id="byRows" style="margin-top:6px"></div>
+<div class="cl" style="margin-top:12px">Auf wie viele Coins verteilen</div>
+<div class="chips seg" id="byN"></div>
+<div class="cl" style="margin-top:10px">Wie verteilen</div>
+<div class="chips seg" id="byM"></div>
+<div class="sub" id="byMx" style="font-size:12px;margin-top:6px"></div>
+<button type="button" class="bgl" id="byPT" style="margin-top:10px" aria-expanded="false"></button>
+<div id="byPk" hidden><div class="sub" style="font-size:12px;margin:4px 0 8px">Antippen wechselt: normal → <b>fest im Plan</b> → <b>ausgeschlossen</b>. Feste Coins kommen immer zuerst dran.</div><div class="wcs" id="byPL"></div><button type="button" class="bgl" id="byPR" style="margin-top:6px">Auswahl zurücksetzen</button></div>
+<div id="byRows" style="margin-top:10px"></div>
 <div id="bySum"></div>
 <div class="acts2"><button class="btn" type="button" id="bySim">Im Was-wäre-wenn prüfen</button></div>
 <div id="byDiff" style="margin-top:10px"></div>
 <div class="cl" style="margin-top:14px">Nicht im Plan, obwohl Kern oder guter Score</div>
 <div id="byOut"></div>
-<p class="note">Regeln: Infrage kommen Coins der Klassen Robust und Mittelklasse mit Score ab 45, auch Katalog-Coins ohne Bestand. Ausgeschlossen wird, wer einen Risiko-Abzug ab 10 Punkten hat, in 30 Tagen über 60 % gestiegen ist oder mehr als doppelt so hoch wie sein 200-Tage-Schnitt steht. Geld bekommt nur, wer unter seinem passenden Gewicht liegt (Gewicht im Verhältnis zum Quadrat des Scores). Kernnarrativ zählt 1,25-fach, nach mehr als 30 % Anstieg in 30 Tagen halbiert sich der Anteil. Höchstens 6 Käufe, mindestens 25 € je Kauf, nie über die Lücke zum passenden Gewicht hinaus. Der Plan ändert sich nur über „Analyse aktualisieren“ oder einen neuen Betrag. Rechenmodell der App, keine Finanzberatung.</p>
+<p class="note">Regeln: Infrage kommen Coins der Klassen Robust und Mittelklasse mit Score ab 45, auch Katalog-Coins ohne Bestand. Ausgeschlossen wird, wer einen Risiko-Abzug ab 10 Punkten hat, in 30 Tagen über 60 % gestiegen ist oder mehr als doppelt so hoch wie sein 200-Tage-Schnitt steht. Geld bekommt nur, wer unter seinem passenden Gewicht liegt (Gewicht im Verhältnis zum Quadrat des Scores). Kernnarrativ zählt 1,25-fach, nach mehr als 30 % Anstieg in 30 Tagen halbiert sich der Anteil. Mindestens 25 € je Kauf, Beträge in 5-€-Schritten. Bei „Auto“ höchstens 6 Käufe. „Nach Lücke“ geht nie über die Lücke zum passenden Gewicht hinaus; „Nach Score“ und „Gleich“ verteilen das ganze Budget und füllen bei fester Anzahl mit den nächstbesten Coins ohne Ausschlussgrund auf. Fest gewählte Coins kommen immer in den Plan, ausgeschlossene nie. Der Plan ändert sich nur über „Analyse aktualisieren“, einen neuen Betrag oder deine Einstellungen. Rechenmodell der App, keine Finanzberatung.</p>
 </section>
 <section data-v="plan" data-s="pm">
 <h2>Preis-Matrix</h2>
@@ -1524,7 +1532,7 @@ function autoSync(){if(!S.auto||document.hidden||!D.length||S.bgOff)return;const
 $("autoCb").checked=!!S.auto;$("autoCb").addEventListener("change",e=>{S.auto=e.target.checked;save();if(S.auto)autoSync()});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(autoSync,600)});setInterval(autoSync,60e3);setTimeout(autoSync,1200);
 $("wdBtn").addEventListener("click",async()=>{const txt=JSON.stringify({app:"depot-widget",at:new Date().toISOString(),coins:D.map(d=>[d.t,d.id,d.q])});try{await navigator.clipboard.writeText(txt);dmsg("Für das Widget kopiert. Jetzt Scriptable öffnen und das Widget-Skript einmal starten.")}catch(e){$("box").value=txt;$("box").focus();$("box").select();dmsg("Text steht im Feld – bitte kopieren, dann Scriptable öffnen und das Skript starten.")}});
-const VER="43",VERD="14.12.2026";
+const VER="44",VERD="14.12.2026";
 function drawMv(pass){const P=[["1","24 h",8],["7","7 T",20],["30","30 T",40],["90","90 T",60]],cur=P.find(p=>p[0]===UI.mp)||P[0],N=+cur[0];
  $("srt").innerHTML=P.map(f=>`<button type="button" class="chip" data-s="${f[0]}" aria-pressed="${cur[0]===f[0]}">${f[1]}</button>`).join("");$("qnote").hidden=true;
  const rows=D.filter(pass).map(d=>{const r=retN(d,N);return{d,r,e:r!==null&&isFinite(r)&&r>-100?pnlR(d,N,r):0}}),tot=rows.reduce((a,x)=>a+x.e,0),ok=rows.filter(x=>x.r!==null&&isFinite(x.r)),up=ok.filter(x=>x.r>=0).sort((a,b)=>b.r-a.r),dn=ok.filter(x=>x.r<0).sort((a,b)=>a.r-b.r),no=rows.filter(x=>x.r===null||!isFinite(x.r)),srt=ok.map(x=>x.r).sort((a,b)=>a-b),med=srt.length?(srt[Math.floor((srt.length-1)/2)]+srt[Math.ceil((srt.length-1)/2)])/2:null,bt=btcRet(N);
@@ -1596,28 +1604,57 @@ function buyCalc(bud){if(D[0].sc===undefined)calc();const T=D.reduce((a,d)=>a+d.
  rows.forEach(r=>{r.fair=r.sc*r.sc/st2*100;r.gap=r.fair-r.sh;r.r30=retN(r.d,30);const h=PH[r.t];r.ext=null;if(h&&h.p&&h.p.length>=120&&r.p>0){const a=h.p.slice(-200);r.ext=(r.p/avgA(a)-1)*100}const f=flagOf(r.t);
   r.why=!r.ab?"Klasse "+GN[r.d.g]:r.sc<45?"Score "+Math.round(r.sc)+", nötig sind 45":!(r.p>0)?"noch kein Kurs, erst Analyse aktualisieren":f&&f[0]>=10?"Risiko-Abzug: "+f[1]:r.r30!==null&&r.r30>60?"stark gelaufen: "+sg(r.r30,0)+" % in 30 Tagen":r.ext!==null&&r.ext>100?"stark gelaufen: "+sg(r.ext,0)+" % über dem 200-Tage-Schnitt":r.gap<=.15?"Gewicht reicht: "+pc(r.sh)+" bei passenden "+pc(r.fair):"";
   r.w=r.why?0:r.gap*(K.has(r.t)?1.25:1)*(r.r30!==null&&r.r30>30?.5:1)});
- let cand=rows.filter(r=>r.w>0).sort((a,b)=>b.w-a.w).slice(0,6);const T2=T+bud;cand.forEach(r=>{r.cap=Math.max(0,r.gap/100*T2);r.a=0});let left=bud,act=cand.slice();
- for(let it=0;it<8&&left>1&&act.length;it++){const ws=act.reduce((a,r)=>a+r.w,0);let used=0;act.forEach(r=>{const x=Math.max(0,Math.min(r.cap-r.a,left*r.w/ws));r.a+=x;used+=x});left-=used;act=act.filter(r=>r.cap-r.a>1);if(used<.5)break}
- cand.forEach(r=>r.a=Math.floor(r.a/5)*5);cand=cand.filter(r=>r.a>=25);const sum=cand.reduce((a,r)=>a+r.a,0);
- return{T,rows,cand,rest:Math.max(0,bud-sum)}}
-function buySnap(keepPrev){const bud=S.bud,c=buyCalc(bud);if(!keepPrev&&S.bp&&S.bp.rows)S.bp0=S.bp;S.bp={at:Date.now(),bud,rows:c.cand.map(r=>({t:r.t,a:r.a})),rest:c.rest};save()}
-function drawBuy(){if(!S.bp||!S.bp.rows||S.bp.bud!==S.bud)buySnap(true);const c=buyCalc(S.bud),bp=S.bp,by2=t=>c.rows.find(r=>r.t===t),dt=t=>new Date(t).toLocaleString("de-DE",{dateStyle:"short",timeStyle:"short"}),m=v=>S.hide?"••••":eur(v,0);
+ const O=bOpt(),pin=new Set(O.pin),ex=new Set(O.ex);
+ rows.forEach(r=>{r.hard=!!r.why&&!/^Gewicht reicht/.test(r.why);r.pin=pin.has(r.t);r.fill=false});
+ const key=O.m==="score"?(r=>r.sc*r.sc*(K.has(r.t)?1.25:1)):(r=>r.w);
+ const prim=rows.filter(r=>r.w>0&&!ex.has(r.t)&&!r.pin).sort((a,b)=>key(b)-key(a)||b.sc-a.sc);
+ const pins=rows.filter(r=>r.pin&&r.p>0&&!ex.has(r.t)).sort((a,b)=>b.sc-a.sc);
+ let N=O.n||Math.max(pins.length,Math.min(6,pins.length+prim.length));const maxN=Math.max(1,Math.floor(bud/25));const cut=N>maxN;N=Math.min(N,maxN);
+ let cand=pins.concat(prim).slice(0,N);
+ if(O.n&&O.m!=="gap"&&cand.length<N){const fl=rows.filter(r=>!r.hard&&r.ab&&r.p>0&&!ex.has(r.t)&&!cand.includes(r)).sort((a,b)=>b.sc-a.sc);fl.slice(0,N-cand.length).forEach(r=>{r.fill=true;cand.push(r)})}
+ const T2=T+bud;cand.forEach(r=>{r.a=0});
+ if(O.m==="gap"){const w0=Math.min(...cand.filter(r=>r.w>0).map(r=>r.w),1);cand.forEach(r=>{r.cap=r.pin?Infinity:Math.max(0,r.gap/100*T2);r.ww=r.w>0?r.w:w0});let left=bud,act=cand.slice();
+  for(let it=0;it<10&&left>1&&act.length;it++){const ws=act.reduce((a,r)=>a+r.ww,0);let used=0;act.forEach(r=>{const x=Math.max(0,Math.min(r.cap-r.a,left*r.ww/ws));r.a+=x;used+=x});left-=used;act=act.filter(r=>r.cap-r.a>1);if(used<.5)break}}
+ else{const wf=O.m==="eq"?(()=>1):key,ws=cand.reduce((a,r)=>a+wf(r),0)||1;cand.forEach(r=>r.a=bud*wf(r)/ws)}
+ cand.forEach(r=>r.a=Math.floor(r.a/5)*5);
+ if(O.m!=="gap"){let lo=cand.filter(r=>r.a<25);while(lo.length&&cand.length>1){const x=lo[lo.length-1];cand=cand.filter(r=>r!==x);const ws=cand.reduce((a,r)=>a+(O.m==="eq"?1:key(r)),0)||1;cand.forEach(r=>r.a=Math.floor(bud*(O.m==="eq"?1:key(r))/ws/5)*5);lo=cand.filter(r=>r.a<25)}
+  const rd=bud-cand.reduce((a,r)=>a+r.a,0);if(cand.length&&rd>=5)cand[0].a+=Math.floor(rd/5)*5}
+ cand=cand.filter(r=>r.a>=25).sort((a,b)=>b.a-a.a);const sum=cand.reduce((a,r)=>a+r.a,0);
+ return{T,rows,cand,rest:Math.max(0,bud-sum),N:O.n,cut,prim:prim.length+pins.length}}
+const BYN=[[0,"Auto"],[2,"2"],[3,"3"],[4,"4"],[5,"5"],[6,"6"],[8,"8"]],BYM=[["gap","Nach Lücke"],["score","Nach Score"],["eq","Gleich"]];
+const BYMX={gap:"Wer am weitesten unter seinem passenden Gewicht liegt, bekommt am meisten. Nie mehr als die Lücke, Rest bleibt unverteilt.",score:"Verteilt das ganze Budget nach Qualität: Score zum Quadrat, Kernnarrativ 1,25-fach. Lücken bestimmen nur die Auswahl.",eq:"Jeder ausgewählte Coin bekommt denselben Betrag. Das ganze Budget wird verteilt."};
+function bOpt(){const o=S.bpo&&typeof S.bpo==="object"?S.bpo:{};return{n:BYN.some(x=>x[0]===+o.n)?+o.n:0,m:BYM.some(x=>x[0]===o.m)?o.m:"gap",pin:Array.isArray(o.pin)?o.pin.filter(t=>ALL.some(d=>d.t===t)):[],ex:Array.isArray(o.ex)?o.ex.filter(t=>ALL.some(d=>d.t===t)):[]}}
+const bSig=()=>JSON.stringify(bOpt());
+function buySnap(keepPrev){const bud=S.bud,c=buyCalc(bud);if(!keepPrev&&S.bp&&S.bp.rows)S.bp0=S.bp;S.bp={at:Date.now(),bud,o:bSig(),rows:c.cand.map(r=>({t:r.t,a:r.a})),rest:c.rest};save()}
+function drawBuy(){if(!S.bp||!S.bp.rows||S.bp.bud!==S.bud||S.bp.o!==bSig())buySnap(true);const c=buyCalc(S.bud),bp=S.bp,by2=t=>c.rows.find(r=>r.t===t),dt=t=>new Date(t).toLocaleString("de-DE",{dateStyle:"short",timeStyle:"short"}),m=v=>S.hide?"••••":eur(v,0);
  const rd=Math.floor((Date.now()-new Date(RSD+"T12:00:00").getTime())/864e5),hn=D.filter(d=>PH[d.t]&&PH[d.t].p&&PH[d.t].p.length>30).length;
  $("byStand").innerHTML=`Plan vom <b>${dt(bp.at)}</b> · Kurse ${S.at?dt(S.at):"noch nie geladen"} · Recherche vor ${rd} ${rd===1?"Tag":"Tagen"} · Kurshistorie für ${hn} von ${D.length} Coins`+(rd>45?' <b style="color:var(--dn)">· Recherche veraltet</b>':"");
  const held=c.rows.filter(r=>r.held),under=held.filter(r=>r.gap>.15&&r.ab&&r.sc>=45),over=held.filter(r=>r.gap<-.5),avg=held.reduce((a,r)=>a+r.sh*r.sc,0)/100;
- $("byKp").innerHTML=[["Ø Score",Math.round(avg),"von 100, gewichtet"],["Unter passendem Gewicht",under.length,"mit Score ab 45, Klasse Robust oder Mittel"],["Über passendem Gewicht",over.length,"um mehr als 0,5 Punkte"],["Im Plan",bp.rows.length,"von höchstens 6 Käufen"]].map(k=>`<div class="k"><div class="l">${k[0]}</div><div class="v">${k[1]}</div><div class="x">${k[2]}</div></div>`).join("");
+ $("byKp").innerHTML=[["Ø Score",Math.round(avg),"von 100, gewichtet"],["Unter passendem Gewicht",under.length,"mit Score ab 45, Klasse Robust oder Mittel"],["Über passendem Gewicht",over.length,"um mehr als 0,5 Punkte"],["Im Plan",bp.rows.length,c.N?"von gewünschten "+c.N+" Coins":"automatisch, höchstens 6"]].map(k=>`<div class="k"><div class="l">${k[0]}</div><div class="v">${k[1]}</div><div class="x">${k[2]}</div></div>`).join("");
  const mxA=Math.max(...bp.rows.map(r=>r.a),1);
- $("byRows").innerHTML=bp.rows.length?bp.rows.map(x=>{const r=by2(x.t);if(!r)return"";const after=(r.v+x.a)/(c.T+bp.bud)*100,sc=Math.max(r.fair,after,r.sh)*1.12||1;return`<div class="byr"><div class="tgh"><span><b>${ico(r.t)}${r.t}</b>${r.held?"":'<em class="kb" style="background:#FF9F0A">neu</em>'}${K.has(r.t)?'<em class="kb">Kern</em>':""}</span><span><b>${m(x.a)}</b>${r.p>0&&!S.hide?' <small class="sub">≈ '+(x.a/r.p).toLocaleString("de-DE",{maximumFractionDigits:x.a/r.p<10?3:0})+" Stück</small>":""}</span></div><div class="bw" style="height:10px;border-radius:4px;margin:6px 0 8px"><div class="f" style="width:${(x.a/mxA*100).toFixed(1)}%;height:10px;border-radius:4px;background:var(--acc)"></div></div><div class="tgb" style="display:flex;overflow:visible"><div class="f" style="width:${(r.sh/sc*100).toFixed(1)}%;background:${C[r.d.g]};border-radius:4px 0 0 4px"></div><div class="f" style="width:${(Math.max(0,after-r.sh)/sc*100).toFixed(1)}%;background:var(--acc);opacity:.55;border-radius:0 4px 4px 0"></div><u style="left:${(r.fair/sc*100).toFixed(1)}%"></u></div><div class="sub" style="font-size:12px">Gewicht ${pc(r.sh)} → <b>${pc(after)}</b> · passend ${pc(r.fair)} · Score ${Math.round(r.sc)}${r.r30!==null?" · 30 T "+sg(r.r30,0)+" %":""}</div></div>`}).join(""):'<div class="sub" style="padding:10px 0">Aktuell erfüllt kein Coin die Regeln. Das Budget bleibt unverteilt.</div>';
- $("bySum").innerHTML=`<div class="cr"><span>Verteilt</span><span>${m(bp.bud-bp.rest)}</span></div>`+(bp.rest>=1?`<div class="cr"><span>Nicht verteilt</span><span>${m(bp.rest)}<small>Obergrenze je Coin ist die Lücke zum passenden Gewicht</small></span></div>`:"");
+ $("byRows").innerHTML=bp.rows.length?bp.rows.map(x=>{const r=by2(x.t);if(!r)return"";const after=(r.v+x.a)/(c.T+bp.bud)*100,sc=Math.max(r.fair,after,r.sh)*1.12||1;return`<div class="byr"><div class="tgh"><span><b>${ico(r.t)}${r.t}</b>${r.held?"":'<em class="kb" style="background:#FF9F0A">neu</em>'}${K.has(r.t)?'<em class="kb">Kern</em>':""}${r.pin?'<em class="kb" style="background:#34C759">fest</em>':""}${r.fill?'<em class="kb" style="background:#8E8E93">aufgefüllt</em>':""}</span><span><b>${m(x.a)}</b>${r.p>0&&!S.hide?' <small class="sub">≈ '+(x.a/r.p).toLocaleString("de-DE",{maximumFractionDigits:x.a/r.p<10?3:0})+" Stück</small>":""}</span></div><div class="bw" style="height:10px;border-radius:4px;margin:6px 0 8px"><div class="f" style="width:${(x.a/mxA*100).toFixed(1)}%;height:10px;border-radius:4px;background:var(--acc)"></div></div><div class="tgb" style="display:flex;overflow:visible"><div class="f" style="width:${(r.sh/sc*100).toFixed(1)}%;background:${C[r.d.g]};border-radius:4px 0 0 4px"></div><div class="f" style="width:${(Math.max(0,after-r.sh)/sc*100).toFixed(1)}%;background:var(--acc);opacity:.55;border-radius:0 4px 4px 0"></div><u style="left:${(r.fair/sc*100).toFixed(1)}%"></u></div><div class="sub" style="font-size:12px">Gewicht ${pc(r.sh)} → <b>${pc(after)}</b> · passend ${pc(r.fair)} · Score ${Math.round(r.sc)}${r.r30!==null?" · 30 T "+sg(r.r30,0)+" %":""}</div>${r.pin&&r.why?`<div class="sub" style="font-size:12px;color:var(--dn)">Fest gewählt, obwohl die Regeln abraten: ${esc(r.why)}</div>`:""}${r.fill?`<div class="sub" style="font-size:12px">Aufgefüllt, um auf ${c.N} Coins zu kommen: liegt schon auf oder über dem passenden Gewicht.</div>`:""}</div>`}).join(""):'<div class="sub" style="padding:10px 0">Aktuell erfüllt kein Coin die Regeln. Das Budget bleibt unverteilt.</div>';
+ $("bySum").innerHTML=`<div class="cr"><span>Verteilt</span><span>${m(bp.bud-bp.rest)}</span></div>`+(bp.rest>=1?`<div class="cr"><span>Nicht verteilt</span><span>${m(bp.rest)}<small>${bOpt().m==="gap"?"Obergrenze je Coin ist die Lücke zum passenden Gewicht":"Rundung auf 5 €"}</small></span></div>`:"")+(c.N&&bp.rows.length<c.N?`<div class="sub" style="margin-top:6px">${c.cut?"Bei diesem Betrag gehen höchstens "+Math.floor(bp.bud/25)+" Käufe zu je mindestens 25 €.":bOpt().m==="gap"?"Nur "+bp.rows.length+" Coins liegen unter ihrem passenden Gewicht. Für "+c.N+" Coins auf „Nach Score“ oder „Gleich“ wechseln.":"Nur "+bp.rows.length+" Coins erfüllen die Regeln."}</div>`:"");
+ drawByCtl();
  {const p0=S.bp0,e=$("byDiff");if(p0&&p0.rows&&p0.at!==bp.at){const a=new Set(p0.rows.map(x=>x.t)),b=new Set(bp.rows.map(x=>x.t)),neu=[...b].filter(t=>!a.has(t)),weg=[...a].filter(t=>!b.has(t));e.innerHTML=`<div class="cl">Gegenüber dem Plan vom ${dt(p0.at)}</div>`+(neu.length||weg.length?neu.map(t=>`<div class="sig"><i style="background:#34C759"></i><b>${t}</b><span class="sv">neu im Plan</span></div>`).join("")+weg.map(t=>{const r=by2(t);return`<div class="sig"><i style="background:#FF9F0A"></i><b>${t}</b><span class="sv">entfällt</span><small>${esc(r&&r.why?r.why:"andere Coins haben jetzt Vorrang")}</small></div>`}).join(""):'<div class="sub">Dieselben Coins, nur die Beträge haben sich verschoben.</div>')}else e.innerHTML=""}
  const dv=held.filter(r=>Math.abs(r.gap)>.3).sort((a,b)=>b.gap-a.gap),top=dv.slice(0,5).concat(dv.slice(-5).filter(r=>r.gap<0&&!dv.slice(0,5).includes(r))),mxG=Math.max(...top.map(r=>Math.abs(r.gap)),1);
  $("byGap").innerHTML=top.map(r=>dbar(`<b>${r.t}</b>`,r.gap,mxG,sg(r.gap)+" Pkt.<small>"+pc(r.sh)+" statt "+pc(r.fair)+"</small>","#007AFF","#FF9F0A")).join("");
- const out=c.rows.filter(r=>r.why&&r.ab&&(r.sc>=45||K.has(r.t))&&!bp.rows.some(x=>x.t===r.t)).sort((a,b)=>b.sc-a.sc).slice(0,10);
- $("byOut").innerHTML=out.map(r=>`<div class="sig"><i style="background:#8E8E93"></i><b>${r.t}</b><span class="sv">Score ${Math.round(r.sc)}</span><small>${esc(r.why)}</small></div>`).join("")||'<div class="sub">Keine.</div>';
+ const out=c.rows.filter(r=>(r.why||bOpt().ex.includes(r.t)||(r.w>0&&!bp.rows.some(x=>x.t===r.t)))&&r.ab&&(r.sc>=45||K.has(r.t))&&!bp.rows.some(x=>x.t===r.t)).sort((a,b)=>b.sc-a.sc).slice(0,10);
+ $("byOut").innerHTML=out.map(r=>`<div class="sig"><i style="background:#8E8E93"></i><b>${r.t}</b><span class="sv">Score ${Math.round(r.sc)}</span><small>${esc(bOpt().ex.includes(r.t)?"von dir ausgeschlossen":r.why||"nicht unter den gewählten Coins")}</small></div>`).join("")||'<div class="sub">Keine.</div>';
  const nt=(S.rs&&Array.isArray(S.rs.notes)?S.rs.notes:[]).slice(0,10);$("byNews").hidden=!nt.length;$("byNewsL").innerHTML=nt.map(n=>`<div class="sig"><i style="background:#007AFF"></i><b>${esc(String(n[0]||"").slice(0,10))}</b><span class="sv">${esc(String(n[1]||"").slice(0,10))}</span><small>${esc(String(n[2]||"").slice(0,240))}</small></div>`).join("");
  const b=$("byBud");if(document.activeElement!==b)b.value=S.bud}
 $("byBud").addEventListener("change",e=>{const v=Math.max(25,Math.min(1e6,+e.target.value||0));S.bud=v;save();buySnap(true);drawBuy()});
 $("byGo").addEventListener("click",async()=>{const b=$("byGo"),a0=S.at;b.disabled=true;b.textContent="Analyse läuft …";try{await sync()}catch(e){}buySnap(false);drawBuy();b.disabled=false;b.textContent="Analyse aktualisieren";$("byMsg").textContent=S.at&&S.at!==a0?"Kurse geladen, Plan neu berechnet.":"Kurse konnten nicht geladen werden, Plan mit den letzten Kursen berechnet."});
+let BPK=false;
+function drawByCtl(){const o=bOpt();$("byN").innerHTML=chipsH(BYN,o.n,"byn");$("byM").innerHTML=chipsH(BYM,o.m,"bym");$("byMx").textContent=BYMX[o.m];
+ $("byPT").textContent=(BPK?"Coins festlegen ▴":"Coins festlegen ▾")+(o.pin.length||o.ex.length?` · ${o.pin.length} fest, ${o.ex.length} ausgeschlossen`:"");$("byPT").setAttribute("aria-expanded",BPK);$("byPk").hidden=!BPK;
+ if(BPK){const ls=ALL.filter(d=>d.g==="A"||d.g==="B"||o.pin.includes(d.t)||d.q>0).map(d=>d.t).sort((a,b)=>(o.pin.includes(b)-o.pin.includes(a))||(o.ex.includes(a)-o.ex.includes(b))||(+!!by(b)-+!!by(a))||a.localeCompare(b));
+  $("byPL").innerHTML=ls.map(t=>{const st=o.pin.includes(t)?"p":o.ex.includes(t)?"x":"";const g=(ALL.find(d=>d.t===t)||{}).g||"B";return`<button type="button" class="wc bpk${st?" "+st:""}" data-bpk="${t}" style="--g:${C[g]}" aria-label="${t}${st==="p"?", fest":st==="x"?", ausgeschlossen":""}">${ico(t)}<b>${t}</b>${st==="p"?"<span>fest</span>":st==="x"?"<span>aus</span>":""}</button>`}).join("")}}
+const bSet=f=>{const o=bOpt();f(o);S.bpo=o;save();buySnap(true);drawBuy()};
+$("byN").addEventListener("click",e=>{const b=e.target.closest("[data-byn]");if(b)bSet(o=>o.n=+b.dataset.byn)});
+$("byM").addEventListener("click",e=>{const b=e.target.closest("[data-bym]");if(b)bSet(o=>o.m=b.dataset.bym)});
+$("byPT").addEventListener("click",()=>{BPK=!BPK;drawByCtl()});
+$("byPR").addEventListener("click",()=>bSet(o=>{o.pin=[];o.ex=[]}));
+$("byPL").addEventListener("click",e=>{const b=e.target.closest("[data-bpk]");if(!b)return;const t=b.dataset.bpk;bSet(o=>{if(o.pin.includes(t)){o.pin=o.pin.filter(x=>x!==t);o.ex.push(t)}else if(o.ex.includes(t)){o.ex=o.ex.filter(x=>x!==t)}else o.pin.push(t)})});
 $("bySim").addEventListener("click",()=>{if(!S.bp||!S.bp.rows.length)return;S.sim=S.bp.rows.map(x=>({s:"b",t:x.t,a:x.a}));save();SUB.plan="sim";applySub();window.scrollTo(0,0);drawViz()});
 /* ===== v15: Lage aus aktuellen Daten, Recherche-Auftrag ===== */
 const rsDate=t=>(S.rs&&S.rs.at&&/^\d{4}-\d\d-\d\d$/.test(S.rs.at[t]||"")?S.rs.at[t]:RSD);
