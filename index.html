@@ -350,7 +350,7 @@ section.cz>:not(h2){display:none!important}section.cz>h2{margin-bottom:0}section
 .csg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 4px}.cst{background:var(--fill);border-radius:14px;padding:10px 12px;min-width:0}.cst span{font-size:12px;color:var(--mut);display:block}.cst b{font-size:17px;font-weight:650;display:block;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}.cst small{display:block;font-size:11.5px;color:var(--mut);margin-top:1px;line-height:1.3}
 svg text{font-variant-numeric:tabular-nums}
 svg text[fill="var(--mut)"]{font-size:10px;font-weight:500}
-</style>
+#bar{background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none}</style>
 </head>
 <body>
 <div id="sbar" aria-hidden="true"></div>
@@ -945,7 +945,10 @@ S.q=S.q||{};S.usd=S.usd||{};S.mk=S.mk||{};S.chg=S.chg||{};S.spark=S.spark||{};S.
 S.plan=S.plan3||{XLM:200,SOL:150,AAVE:200,MORPHO:150,ONDO:150};
 ALL.forEach(d=>{d.q=Math.max(0,+S.q[d.t]||0)});const D=ALL.filter(d=>d.q>0);
 let UI={f:"all",s:"val",open:null,q:false,qs:"tot"};
-const save=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
+let SVX=0;const SVT={},SVF={};const lsPut=(k,f)=>{if(SVX)return;try{localStorage.setItem(k,JSON.stringify(f()))}catch(e){if(window.DG)DG.fail(k,e)}};
+const svQ=(k,f)=>{if(SVX)return;SVF[k]=f;if(!SVT[k])SVT[k]=setTimeout(()=>{SVT[k]=0;lsPut(k,SVF[k])},350)};
+const svFlush=()=>{Object.keys(SVT).forEach(k=>{if(SVT[k]){clearTimeout(SVT[k]);SVT[k]=0;lsPut(k,SVF[k])}})};
+const save=()=>svQ(LS,()=>S);
 const $=id=>document.getElementById(id);
 const usd=d=>S.usd[d.t]??d.u0;
 const chg=d=>S.at?S.chg[d.t]:d.c0;
@@ -971,7 +974,7 @@ const hkey=t=>new Date(t).toISOString().slice(0,13);
 const hist=()=>HIST.filter(x=>x&&x.t>0&&x.v>0).sort((a,b)=>a.t-b.t);
 const dfm=t=>new Date(t).toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit"})+" "+new Date(t).toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"});
 const HK="depot-hist-v1";let PH={};try{PH=JSON.parse(localStorage.getItem(HK)||"{}")||{}}catch(e){PH={}}
-const saveH=()=>{try{localStorage.setItem(HK,JSON.stringify(PH))}catch(e){}};
+const saveH=()=>svQ(HK,()=>PH);
 const dayN=ms=>Math.floor(ms/864e5);
 function hSeries(N){const today=dayN(Date.now()),cov=D.filter(d=>PH[d.t]&&PH[d.t].p&&PH[d.t].p.length),T=D.reduce((a,d)=>a+d.v,0),cn=cov.reduce((a,d)=>a+d.v,0);
  if(!cov.length||!(T>0)||cn/T<.5)return null;const pts=[];
@@ -1121,7 +1124,7 @@ $("vw").addEventListener("click",e=>{const b=e.target.closest("[data-q]");if(b){
 $("out").addEventListener("click",e=>{const b=e.target.closest("[data-t]");if(b)openSheet(b.dataset.t)});
 $("shBg").addEventListener("click",closeSheet);
 $("shC").addEventListener("click",e=>{if(e.target.closest("#shX"))closeSheet()});
-$("shC").addEventListener("change",e=>{const t=e.target.dataset&&e.target.dataset.qt;if(!t||S.hide)return;S.q[t]=Math.max(0,+e.target.value||0);save();location.reload()});
+$("shC").addEventListener("change",e=>{const t=e.target.dataset&&e.target.dataset.qt;if(!t||S.hide)return;S.q[t]=Math.max(0,+e.target.value||0);save();svFlush();location.reload()});
 {let sy=null;const sh=$("sheet");sh.addEventListener("touchstart",e=>{sy=sh.scrollTop<=0?e.touches[0].clientY:null},{passive:true});sh.addEventListener("touchend",e=>{if(sy!==null&&e.changedTouches[0].clientY-sy>90)closeSheet();sy=null},{passive:true})}
 $("hideBtn").addEventListener("click",()=>{S.hide=!S.hide;save();render();if(SHT)$("shC").innerHTML=sheetHTML(by(SHT))});
 $("cm").addEventListener("click",e=>{const b=e.target.closest("[data-m]");if(b){MODE=b.dataset.m;drawChart();if(/^\d+$/.test(MODE))hStart()}});
@@ -1141,7 +1144,7 @@ function limHit(){limUntil=nextAt=Date.now()+65000;if(navigator.onLine!==false&&
 async function cg(path){if(S.bgOff)throw{off:1};const w=nextAt-Date.now();if(w>0)await sleep(w);if(S.bgOff)throw{off:1};nextAt=Date.now()+GAP;let r;try{r=await fetch(API+path,{credentials:"omit",referrerPolicy:"no-referrer"})}catch(e){limHit();throw{lim:1}}if(r.status===429){limHit();throw{lim:1}}if(!r.ok)throw{st:r.status};return r.json()}
 async function ll(u){if(S.bgOff)throw{off:1};const r=await fetch(u,{credentials:"omit",referrerPolicy:"no-referrer"});if(!r.ok)throw{st:r.status};return r.json()}
 const MKK="depot-market-v1";let MK={};try{MK=JSON.parse(localStorage.getItem(MKK)||"{}")||{}}catch(e){MK={}}
-const saveM=()=>{try{localStorage.setItem(MKK,JSON.stringify(MK))}catch(e){}};
+const saveM=()=>svQ(MKK,()=>MK);
 const EXB=new Set("usdt usdc dai usde usds usd1 fdusd pyusd tusd usdd usdy buidl susde susds wbtc weth steth wsteth weeth cbbtc reth lbtc solvbtc wbeth leo jitosol bnsol rseth usdtb usdf rlusd usd0 xaut paxg bsc-usd usdc.e meth ezeth cbeth".split(" "));
 let KC="bitcoin",KR="30";
 function mTasks(){const H12=24*36e5,oh=(c,d)=>({k:"o_"+c+"_"+d,ttl:d==="30"?6*36e5:H12,p:"/coins/"+c+"/ohlc?vs_currency=eur&days="+d,f:j=>{if(!Array.isArray(j))return;MK.ohlc=MK.ohlc||{};MK.ohlc[c+"_"+d]=j.filter(x=>Array.isArray(x)&&x.length>=5).map(x=>[x[0],+(+x[1]).toPrecision(6),+(+x[2]).toPrecision(6),+(+x[3]).toPrecision(6),+(+x[4]).toPrecision(6)])}});
@@ -1163,7 +1166,7 @@ const mNeed=()=>{const at=MK.at||{},now=Date.now();return mTasks().filter(t=>!at
 let mBusy=false;
 function mProg(n,paused){$("mprog").hidden=!n;$("mptxt").textContent=n?(paused?(navigator.onLine===false?"Marktdaten pausiert – offline":"Marktdaten pausieren kurz – CoinGecko-Limit, geht in etwa einer Minute weiter"):"Marktdaten werden geladen, noch "+n+" Abruf"+(n>1?"e":"")):""}
 async function mRun(){if(mBusy||!D.length||S.bgOff)return;mBusy=true;MK.at=MK.at||{};let fails=0;
- for(;;){const n=mNeed();if(!n.length)break;const t=n[0];mProg(n.length);
+ for(;;){if(document.hidden)break;const n=mNeed();if(!n.length)break;const t=n[0];mProg(n.length);
   try{const j=t.u?await ll(t.u):await cg(t.p);t.f(j);MK.at[t.k]=Date.now();saveM();renderMarket();if(document.body.dataset.view==="home")drawMst();if(t.k==="btcH")render();bgRender()}
   catch(e){if(e&&e.off)break;if(t.u){MK.at[t.k]=Date.now()-t.ttl+6e5;saveM();continue}if(e&&e.st){MK.at[t.k]=Date.now();saveM()}else{fails++;mProg(n.length,true);if(fails>8||navigator.onLine===false)break}}}
  mBusy=false;mProg(0);renderMarket();bgRender()}
@@ -1209,7 +1212,7 @@ function drawK(){const s=$("kChart"),W=s.clientWidth,H=s.clientHeight;
 function kTouch(e){if(!KD)return;const r=$("kChart").getBoundingClientRect(),i=Math.max(0,Math.min(KD.n-1,Math.floor((e.clientX-r.left)/(KD.pw/KD.n)))),k=KD.c[i],ln=document.getElementById("kx");if(ln){const X=KD.xc(i).toFixed(1);ln.setAttribute("x1",X);ln.setAttribute("x2",X);ln.setAttribute("visibility","visible")}
  const d=new Date(k[0]);$("kInfo").innerHTML=`<span class="sub">${d.toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit",year:"2-digit"})}${KR==="7"?" "+d.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"}):""}</span> E ${kFmt(k[1])} · H ${kFmt(k[2])} · T ${kFmt(k[3])} · S <span class="${cls(k[4]-k[1])}">${kFmt(k[4])}</span>`}
 function kLeave(){const ln=document.getElementById("kx");if(ln)ln.setAttribute("visibility","hidden");kBase()}
-function renderMarket(){const A=asiCalc(),sg5=A.sg5,mkS=sg5.filter(x=>x[5]!=="d"),kn=mkS.filter(x=>x[2]>0),gr=kn.filter(x=>x[2]===1).length,rd=kn.filter(x=>x[2]===3).length,c01=A.c01,ok=A.ok,cmp=A.cmp,mean=A.mean,idx=A.idx,ea=A.gm.f,tr=A.gm.t;
+function renderMarket(){if(document.body.dataset.view!=="mkt")return;const A=asiCalc(),sg5=A.sg5,mkS=sg5.filter(x=>x[5]!=="d"),kn=mkS.filter(x=>x[2]>0),gr=kn.filter(x=>x[2]===1).length,rd=kn.filter(x=>x[2]===3).length,c01=A.c01,ok=A.ok,cmp=A.cmp,mean=A.mean,idx=A.idx,ea=A.gm.f,tr=A.gm.t;
  $("asiV").textContent=idx===null?"–":Math.round(idx);$("asiM").style.left=(idx===null?50:idx)+"%";
  $("rHead").textContent=idx===null?"Noch keine Marktdaten":idx>=75?"Altcoin-Season":idx>=58?"Tendenz zu Altcoins":idx>42?"Neutral":idx>25?"Tendenz zu Bitcoin":"Bitcoin-Season";
  $("asiW").textContent=ea===null||tr===null?"":ea-tr>=12?"Frühwarnung: Frühindikatoren ("+Math.round(ea)+") liegen deutlich über dem Trend ("+Math.round(tr)+"). Kurzfristig dreht es Richtung Altcoins.":ea-tr<=-12?"Frühwarnung: Frühindikatoren ("+Math.round(ea)+") liegen deutlich unter dem Trend ("+Math.round(tr)+"). Kurzfristig dreht es Richtung Bitcoin.":"Frühindikatoren ("+Math.round(ea)+") und Trend ("+Math.round(tr)+") liegen nah beieinander, keine Frühwarnung.";
@@ -1235,14 +1238,14 @@ function renderMarket(){const A=asiCalc(),sg5=A.sg5,mkS=sg5.filter(x=>x[5]!=="d"
 $("kCoin").addEventListener("click",e=>{const b=e.target.closest("[data-kc]");if(b){KC=b.dataset.kc;drawK()}});
 $("kRng").addEventListener("click",e=>{const b=e.target.closest("[data-kr]");if(b){KR=b.dataset.kr;drawK()}});
 {const c=$("kChart");c.addEventListener("pointerdown",kTouch);c.addEventListener("pointermove",kTouch);c.addEventListener("pointerleave",kLeave);c.addEventListener("pointerup",e=>{if(e.pointerType!=="mouse")setTimeout(kLeave,2500)});c.addEventListener("pointercancel",kLeave)}
-async function hStep(){hTimer=null;if(hBusy||S.bgOff)return;const need=hNeed();if(!need.length){hProg();render();return}hBusy=true;const d=need[0];let delay=GAP;
+async function hStep(){hTimer=null;if(hBusy||S.bgOff||document.hidden)return;const need=hNeed();if(!need.length){hProg();render();return}hBusy=true;const d=need[0];let delay=GAP;
  try{const m=await hFetch(d.id);const today=dayN(Date.now());
   if(ALT[d.t]&&m.size&&Math.min(...m.keys())>today-360){await sleep(GAP);const first=Math.min(...m.keys());try{const m2=await hFetch(ALT[d.t]);m2.forEach((v,k)=>{if(k<first)m.set(k,v)})}catch(e){if(!e||!e.st)throw e}}
   const dn=dense(m);PH[d.t]=dn?{d0:dn.d0,p:dn.p,at:Date.now()}:{d0:today,p:[],at:Date.now()};saveH()}
  catch(e){if(e&&e.off){hBusy=false;bgRender();return}if(e&&e.st){PH[d.t]={d0:dayN(Date.now()),p:[],at:Date.now()};saveH()}else delay=Math.max(1000,nextAt-Date.now())}
  hBusy=false;bgRender();const left=hNeed().length;hProg(left&&delay>GAP?(navigator.onLine===false?"Kurshistorie pausiert – offline":"Kurshistorie pausiert kurz – CoinGecko-Limit, geht in etwa einer Minute weiter"):"");drawChart();
  if(left)hTimer=setTimeout(hStep,delay);else render()}
-function hStart(){if(!D.length||S.bgOff||hBusy||hTimer||!hNeed().length)return;hProg();hTimer=setTimeout(hStep,400)}
+function hStart(){if(!D.length||S.bgOff||document.hidden||hBusy||hTimer||!hNeed().length)return;hProg();hTimer=setTimeout(hStep,400)}
 function putSnap(sn){const k=hkey(sn.t);const i=HIST.findIndex(x=>x&&hkey(x.t)===k);if(i>=0)HIST[i]=sn;else HIST.push(sn)}
 function saveSnap(T){putSnap({t:Date.now(),v:+T.toFixed(2)});S.hist=hist().slice(-1500);save();drawChart()}
 let stT=null;const st=(m,err)=>{const e=$("st");e.textContent=m;e.className="st"+(m?" on":"")+(err?" err":"");clearTimeout(stT);if(m&&!/…$/.test(m))stT=setTimeout(()=>{e.className="st"+(err?" err":"")},err?8000:4500)};
@@ -1262,7 +1265,7 @@ function bgRender(){if(!D.length)return;const hn=hNeed(),mn=mNeed(),hT=D.length,
  $("bgGap").textContent="Abstand zwischen Abrufen: "+Math.round(GAP/1000)+" s";
  $("bgBtn").textContent=off?"Fortsetzen":"Anhalten";$("bgBtn").hidden=!open;
  const bl=$("bgline");bl.hidden=!open||(!run&&!off&&!lim);bl.textContent=off?"Hintergrunddaten angehalten · "+open+" offen":lim?"Hintergrunddaten: Pause "+secs+" s · "+open+" offen":"Hintergrunddaten laden · noch "+open;
- if(open&&(run||lim)&&!off){if(!bgTimer)bgTimer=setInterval(bgRender,1000)}else if(bgTimer){clearInterval(bgTimer);bgTimer=null}}
+ if(open&&(run||lim)&&!off&&!document.hidden&&document.body.dataset.view==="data"){if(!bgTimer)bgTimer=setInterval(bgRender,1000)}else if(bgTimer){clearInterval(bgTimer);bgTimer=null}}
 $("bgBtn").addEventListener("click",()=>{S.bgOff=!S.bgOff;save();if(!S.bgOff){hStart();mRun()}else if(hTimer){clearTimeout(hTimer);hTimer=null}bgRender()});
 $("bgline").addEventListener("click",()=>setView("data"));
 async function sync(){const b=$("sync");if(!D.length){st("Erst Bestände importieren.",true);return}b.disabled=true;st("Lade Kurse …");
@@ -1295,11 +1298,11 @@ function applyImport(txt){let o;txt=String(txt||"").replace(/[\u201C\u201D\u201E
  Object.keys(h).forEach(k=>{const t=String(k).toUpperCase(),v=Number(h[k]);if(!isFinite(v)||v<0)return;if(known.has(t)){S.q[t]=v;n++}else skip.push(t)});
  if(!n)return"Keine bekannten Coins gefunden.";save();return skip.length?"ok:"+skip.join(", "):""}
 const dmsg=(m,err)=>{$("dmsg").textContent=m;$("dmsg").className="dm"+(err?" err":"")};
-function doImport(txt){const r=applyImport(txt);if(r&&!r.startsWith("ok:")){dmsg(r,true);return}dmsg("Importiert"+(r?" – unbekannt und übersprungen: "+r.slice(3):"")+". Lade neu …");setTimeout(()=>location.reload(),r?1800:300)}
+function doImport(txt){const r=applyImport(txt);if(r&&!r.startsWith("ok:")){dmsg(r,true);return}dmsg("Importiert"+(r?" – unbekannt und übersprungen: "+r.slice(3):"")+". Lade neu …");setTimeout(()=>{svFlush();location.reload()},r?1800:300)}
 $("imp").addEventListener("change",e=>{const f=e.target.files&&e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>doImport(String(rd.result||""));rd.onerror=()=>dmsg("Datei konnte nicht gelesen werden.",true);rd.readAsText(f)});
 $("pasteBtn").addEventListener("click",()=>{const v=$("box").value.trim();if(!v){dmsg("Erst JSON in das Feld einfügen.",true);return}doImport(v)});
 $("expBtn").addEventListener("click",async()=>{S.bkAt=Date.now();save();drawMeta();const txt=JSON.stringify({app:"depot-backup",ver:VER,at:new Date().toISOString(),state:S,jr:JR||undefined,rec:{asi:MK.asi||[],cap:MK.cap||[],dom:MK.dom||[],mine:MK.mine||[]}});$("box").value=txt;try{await navigator.clipboard.writeText(txt);dmsg("Backup steht im Feld und in der Zwischenablage. In Notizen oder Dateien sichern.")}catch(e){dmsg("Backup steht im Feld – markieren und kopieren.")}});
-let wipe=0;$("wipeBtn").addEventListener("click",()=>{if(Date.now()-wipe<4000){try{localStorage.removeItem(LS);localStorage.removeItem(HK);localStorage.removeItem("depot-journal-v1");localStorage.removeItem(MKK)}catch(e){}location.reload()}else{wipe=Date.now();dmsg("Zum Löschen aller lokalen Daten innerhalb von 4 Sekunden erneut tippen.",true)}});
+let wipe=0;$("wipeBtn").addEventListener("click",()=>{if(Date.now()-wipe<4000){SVX=1;Object.keys(SVT).forEach(k=>clearTimeout(SVT[k]));try{localStorage.removeItem("depot-diag");localStorage.removeItem(LS);localStorage.removeItem(HK);localStorage.removeItem("depot-journal-v1");localStorage.removeItem(MKK)}catch(e){}location.reload()}else{wipe=Date.now();dmsg("Zum Löschen aller lokalen Daten innerhalb von 4 Sekunden erneut tippen.",true)}});
 /* ===== v8: Grafiken, Narrative, Planen ===== */
 const NAR=[["rwa","RWA & Tokenisierung","ONDO PLUME POLYX CLEAR SYRUP TRADE XDP",["real-world-assets-rwa"],"RWA"],["lend","DeFi: Lending & Börsen","AAVE MORPHO COMP HYPE GMX INJ",["lending-borrowing"],"DeFi"],["pay","Zahlungen & Stablecoins","XRP XLM ENA STABLE DASH",["stablecoins"],"Zahlungen"],["l1","Layer 1","SOL AVAX NEAR ADA ICP ALGO S TIA IOTA VET SUPRA DAG COTI CRO POL CC",["layer-1"],"Layer 1"],["infra","Daten & Brücken","LINK PYTH QNT ZRO W GRT",["oracle","cross-chain-communication"],"Daten"],["ai","KI & DePIN","TAO FET AKT FIL THETA TFUEL PEAQ POWR PAAL DSYNC ALEPH IRYS",["artificial-intelligence","depin"],"KI/DePIN"],["game","Gaming & Sonstige","PORTAL XAI ATLAS ALU AKE",["gaming"],"Gaming"]];
 const NOF={};NAR.forEach(n=>n[2].split(" ").forEach(t=>NOF[t]=n[0]));
@@ -1474,7 +1477,7 @@ $("simL").addEventListener("change",e=>{const el=e.target,i=el.dataset.si;if(i==
 $("simL").addEventListener("click",e=>{const x=e.target.closest("[data-sx]");if(x){S.sim.splice(+x.dataset.sx,1);save();drawSim();return}const p=e.target.closest("[data-sp]");if(p){const l=S.sim[+p.dataset.sp],d=byA(l.t);l.a=+(d.q*(+p.dataset.p)/100).toPrecision(10);save();drawSim()}});
 $("simFill").addEventListener("click",()=>{const r=simCalc(),buys=S.sim.filter(l=>l.s==="b"),rest=r.got-r.spent;if(!buys.length||rest<=0)return;const l=buys[buys.length-1];l.a=Math.round(((+l.a||0)+rest)*100)/100;save();drawSim()});
 $("simClr").addEventListener("click",()=>{S.sim=[];save();drawSim()});
-$("simGo").addEventListener("click",()=>{if(S.hide)return;if(Date.now()-simArm<4000){const r=simCalc();ALL.forEach(d=>{const n=r.q[d.t];if(Math.abs(n-d.q)>1e-12)S.q[d.t]=+Math.max(0,n).toPrecision(12)});S.sim=[];save();location.reload()}else{simArm=Date.now();drawSim();setTimeout(drawSim,4100)}});
+$("simGo").addEventListener("click",()=>{if(S.hide)return;if(Date.now()-simArm<4000){const r=simCalc();ALL.forEach(d=>{const n=r.q[d.t];if(Math.abs(n-d.q)>1e-12)S.q[d.t]=+Math.max(0,n).toPrecision(12)});S.sim=[];save();svFlush();location.reload()}else{simArm=Date.now();drawSim();setTimeout(drawSim,4100)}});
 
 /* ---------- Zielgewichte ---------- */
 function tgGet(){const cur={};["A","B","C","D"].forEach(g=>cur[g]=D.filter(d=>d.g===g).reduce((a,d)=>a+d.sh,0));const r={A:Math.round(cur.A),B:Math.round(cur.B),C:Math.round(cur.C),D:Math.round(cur.D)};r.A+=100-(r.A+r.B+r.C+r.D);return{cur,tg:S.tg||r}}
@@ -1531,9 +1534,9 @@ $("expFile").addEventListener("click",async()=>{S.bkAt=Date.now();save();drawMet
 const AUTO_MS=5*60e3;if(S.auto===undefined)S.auto=true;
 function autoSync(){if(!S.auto||document.hidden||!D.length||S.bgOff)return;const b=$("sync");if(b.disabled||Date.now()<limUntil||Date.now()-(+S.at||0)<AUTO_MS)return;sync()}
 $("autoCb").checked=!!S.auto;$("autoCb").addEventListener("change",e=>{S.auto=e.target.checked;save();if(S.auto)autoSync()});
-document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(autoSync,600)});setInterval(autoSync,60e3);setTimeout(autoSync,1200);
+document.addEventListener("visibilitychange",()=>{if(document.hidden){svFlush();if(bgTimer){clearInterval(bgTimer);bgTimer=null}if(hTimer){clearTimeout(hTimer);hTimer=null}}else setTimeout(()=>{autoSync();hStart();if(!mBusy)mRun();bgRender()},700)});window.addEventListener("pagehide",svFlush);setInterval(autoSync,60e3);setTimeout(autoSync,1200);
 $("wdBtn").addEventListener("click",async()=>{const txt=JSON.stringify({app:"depot-widget",at:new Date().toISOString(),coins:D.map(d=>[d.t,d.id,d.q])});try{await navigator.clipboard.writeText(txt);dmsg("Für das Widget kopiert. Jetzt Scriptable öffnen und das Widget-Skript einmal starten.")}catch(e){$("box").value=txt;$("box").focus();$("box").select();dmsg("Text steht im Feld – bitte kopieren, dann Scriptable öffnen und das Skript starten.")}});
-const VER="47",VERD="14.12.2026";
+const VER="48",VERD="14.12.2026";
 function drawMv(pass){const P=[["1","24 h",8],["7","7 T",20],["30","30 T",40],["90","90 T",60]],cur=P.find(p=>p[0]===UI.mp)||P[0],N=+cur[0];
  $("srt").innerHTML=P.map(f=>`<button type="button" class="chip" data-s="${f[0]}" aria-pressed="${cur[0]===f[0]}">${f[1]}</button>`).join("");$("qnote").hidden=true;
  const rows=D.filter(pass).map(d=>{const r=retN(d,N);return{d,r,e:r!==null&&isFinite(r)&&r>-100?pnlR(d,N,r):0}}),tot=rows.reduce((a,x)=>a+x.e,0),ok=rows.filter(x=>x.r!==null&&isFinite(x.r)),up=ok.filter(x=>x.r>=0).sort((a,b)=>b.r-a.r),dn=ok.filter(x=>x.r<0).sort((a,b)=>a.r-b.r),no=rows.filter(x=>x.r===null||!isFinite(x.r)),srt=ok.map(x=>x.r).sort((a,b)=>a-b),med=srt.length?(srt[Math.floor((srt.length-1)/2)]+srt[Math.ceil((srt.length-1)/2)])/2:null,bt=btcRet(N);
@@ -1597,7 +1600,7 @@ function drawMeta(){const now=Date.now(),bk=+S.bkAt||0,bd=bk?Math.floor((now-bk)
  $("ver").textContent="Version "+VER+" · "+VERD;$("bkInfo").textContent=bd===null?"Noch kein Backup erstellt.":"Letztes Backup: "+(bd===0?"heute":"vor "+bd+(bd===1?" Tag":" Tagen"))+"."+(due?" Zeit für ein neues.":"");$("bkInfo").style.color=due?"var(--dn)":"";$("gear").classList.toggle("due",due);
  const rd=Math.floor((now-new Date(RSD+"T12:00:00").getTime())/864e5),e=$("rsAge");if(e){e.textContent="Recherche-Stand der Bewertungen: "+new Date(RSD+"T12:00:00").toLocaleDateString("de-DE")+" (vor "+rd+(rd===1?" Tag":" Tagen")+")."+(rd>45?" Traktion und Risiko-Abzüge sind damit veraltet und sollten neu recherchiert werden.":"");e.style.color=rd>45?"var(--dn)":""}}
 $("gear").addEventListener("click",()=>setView("data"));
-$("upd").addEventListener("click",()=>location.reload());
+$("upd").addEventListener("click",()=>{svFlush();location.reload()});
 /* ===== v10: Portfolioanalyse und Nachkaufplan ===== */
 S.bud=isFinite(+S.bud)&&+S.bud>0?+S.bud:500;
 function buyCalc(bud){if(D[0].sc===undefined)calc();const T=D.reduce((a,d)=>a+d.v,0),rows=ALL.map(d=>{const sc=score(d).tot,held=d.q>0,v=held?d.v:0;return{d,t:d.t,sc,v,sh:v/T*100,held,ab:d.g==="A"||d.g==="B",p:price(d)}});
@@ -1780,7 +1783,7 @@ function drawJr(){const has=JR&&JR.tx&&JR.tx.length;$("jrEmpty").hidden=!!has;$(
 $("jrCoins").addEventListener("click",e=>{const f=e.target.closest("[data-jf]");if(f){VZ.jf=f.dataset.jf;VZ.jn=40;drawJr();$("jrList").scrollIntoView({block:"start"});return}const b=e.target.closest("[data-jt]");if(b){VZ.jt=VZ.jt===b.dataset.jt?"":b.dataset.jt;drawJr()}});
 $("jrFilt").addEventListener("click",e=>{if(e.target.closest("[data-jf]")){VZ.jf="";drawJr()}});
 $("jrMore").addEventListener("click",()=>{VZ.jn+=40;drawJr()});
-let jrS=0;$("jrSyncB").addEventListener("click",()=>{if(S.hide)return;if(Date.now()-jrS<4000){jrDiffs().forEach(c=>{S.q[c.t]=+Math.max(0,c.q).toPrecision(12)});save();location.reload()}else{jrS=Date.now();$("jrSyncB").textContent="Wirklich übernehmen?";setTimeout(()=>{$("jrSyncB").textContent="Mengen aus dem Journal übernehmen"},4100)}});
+let jrS=0;$("jrSyncB").addEventListener("click",()=>{if(S.hide)return;if(Date.now()-jrS<4000){jrDiffs().forEach(c=>{S.q[c.t]=+Math.max(0,c.q).toPrecision(12)});save();svFlush();location.reload()}else{jrS=Date.now();$("jrSyncB").textContent="Wirklich übernehmen?";setTimeout(()=>{$("jrSyncB").textContent="Mengen aus dem Journal übernehmen"},4100)}});
 let jrW=0;$("jrDel").addEventListener("click",()=>{if(Date.now()-jrW<4000){JR=null;try{localStorage.removeItem(JK)}catch(e){}drawJr()}else{jrW=Date.now();$("jrDel").textContent="Wirklich löschen?";setTimeout(()=>{$("jrDel").textContent="Journal löschen"},4100)}});
 const sheetHTML1=sheetHTML;
 sheetHTML=function(d){const h=sheetHTML1(d);if(!JR||!JR.tx)return h;const c=(JC||(JC=jrCalc()))[d.t];if(!c||!(c.q>1e-9))return h;const avg=c.unk?null:c.cost/c.q,m=(v,k=0)=>S.hide?"••••":eur(v,k),blk=`<div class="lgb"><div class="cl" style="margin:0 0 4px">Aus dem Kaufjournal</div><div class="cr" style="border-top:0"><span>Einstand je Stück</span><span>${avg===null?"unbekannt":prc(avg)}</span></div><div class="cr"><span>Einstand gesamt</span><span>${c.unk?"unbekannt":m(c.cost)}</span></div>${c.open!==null?`<div class="cr"><span>Offener Gewinn/Verlust</span><span class="${cls(c.open)}">${S.hide?"••••":sg(c.open,0)+" €"}<small>${c.cost>0?sg(c.open/c.cost*100)+" %":""}</small></span></div>`:""}${c.qOld>1e-9?`<div class="cr"><span>Länger als 1 Jahr gehalten</span><span>${S.hide?"••••":qty(c.qOld)} Stück</span></div>`:""}</div>`,i=h.indexOf('<div class="sg">');return i<0?h+blk:h.slice(0,i)+blk+h.slice(i)};
@@ -2460,6 +2463,48 @@ $("wisBox").addEventListener("click",e=>{const b=e.target.closest("[data-wcoin],
 $("wisBox").addEventListener("keydown",e=>{if(e.key!=="Enter")return;const g=e.target.closest("g[data-wnar]");if(g){WZ.nar=g.dataset.wnar;WZ.coin=null;WZ.sub="nar";renderWis()}});
 {const _sh=sheetHTML;sheetHTML=d=>_sh(d)+(WI.coin[d.t]?`<button type="button" class="btn" data-wopen="${d.t}" style="width:100%;margin-top:16px">Steckbrief ${esc(d.t)} öffnen</button>`:"")}
 $("shC").addEventListener("click",e=>{const b=e.target.closest("[data-wopen]");if(b){const t=b.dataset.wopen;closeSheet();wisOpen(t)}});
+
+/* ===== v48: Diagnose, verschlüsselte Sicherung ===== */
+const DG=(()=>{const K="depot-diag";let d;try{d=JSON.parse(localStorage.getItem(K)||"{}")||{}}catch(e){d={}}d.ev=Array.isArray(d.ev)?d.ev:[];d.st=(d.st||0)+1;
+ const w=()=>{try{localStorage.setItem(K,JSON.stringify(d))}catch(e){}};
+ const put=(k,m)=>{d.ev.push([Date.now(),k,String(m).slice(0,160),document.body.dataset.view||""]);while(d.ev.length>40)d.ev.shift();w();if(typeof drawDiag==="function")drawDiag()};
+ w();return{d,put,fail:(k,e)=>{d.sf=(d.sf||0)+1;put("save",k+": "+((e&&e.name)||e))},okSave:()=>{},clear:()=>{d.ev=[];d.sf=0;w()}}})();
+window.DG=DG;
+window.addEventListener("error",e=>DG.put("err",(e.message||"Fehler")+(e.lineno?" (Z. "+e.lineno+")":"")));
+window.addEventListener("unhandledrejection",e=>DG.put("err","Promise: "+((e.reason&&(e.reason.message||e.reason.name))||e.reason||"")));
+{let hb=performance.now();setInterval(()=>{const n=performance.now(),lag=n-hb-2000;hb=n;if(!document.hidden&&lag>900)DG.put("hang","UI blockiert "+Math.round(lag)+" ms")},2000);document.addEventListener("visibilitychange",()=>{hb=performance.now()})}
+document.getElementById("daten").insertAdjacentHTML("afterend",`<section id="diag" data-v="data"><h2>Diagnose & Sicherheit</h2>
+<div class="bgr"><span>Speicher auf diesem Gerät</span><span id="dgS">–</span></div>
+<div class="bgr"><span>Fehlgeschlagene Speichervorgänge</span><span id="dgF">0</span></div>
+<div class="bgr"><span>Hänger / Fehler (letzte 40)</span><span id="dgN">0</span></div>
+<div id="dgL" class="sub" style="font-size:12px;margin:6px 0;max-height:180px;overflow:auto"></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="dgCp" type="button">Diagnose kopieren</button><button class="btn" id="dgClr" type="button">Liste leeren</button></div>
+<p class="note">Alle Depotdaten liegen nur lokal auf diesem Gerät, nicht im GitHub-Repository. Sicherungsdateien verlassen das Gerät – nutze dafür „Verschlüsselte Datei sichern“. Das Passwort wird nirgends gespeichert; ohne Passwort ist die Datei nicht wiederherstellbar.</p></section>`);
+function drawDiag(){const L=$("dgL");if(!L)return;let tot=0;const parts=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i),n=(localStorage.getItem(k)||"").length;tot+=n;if(/^depot/.test(k))parts.push([k.replace(/^depot-/,""),n])}
+ $("dgS").textContent=(tot/1048576).toFixed(2).replace(".",",")+" MB";$("dgF").textContent=DG.d.sf||0;const ev=DG.d.ev;$("dgN").textContent=ev.length;
+ L.innerHTML=ev.length?ev.slice().reverse().map(x=>`<div>${new Date(x[0]).toLocaleString("de-DE",{dateStyle:"short",timeStyle:"medium"})} · ${esc(x[1])} · ${esc(x[2])}${x[3]?" · "+esc(x[3]):""}</div>`).join(""):"Keine Hänger oder Fehler aufgezeichnet.";
+ L.dataset.parts=parts.sort((a,b)=>b[1]-a[1]).map(p=>p[0]+" "+Math.round(p[1]/1024)+" KB").join(", ")}
+$("dgCp").addEventListener("click",async()=>{drawDiag();let q="";try{if(navigator.storage&&navigator.storage.estimate){const e=await navigator.storage.estimate();q=" · Quota "+Math.round((e.usage||0)/1048576)+"/"+Math.round((e.quota||0)/1048576)+" MB"}}catch(e){}
+ const txt=["Depot v"+VER+" · Starts "+DG.d.st+" · UA "+navigator.userAgent,"Speicher "+$("dgS").textContent+q+" ("+$("dgL").dataset.parts+")","Speicherfehler "+(DG.d.sf||0)].concat(DG.d.ev.map(x=>new Date(x[0]).toISOString()+" "+x[1]+" "+x[2]+" ["+x[3]+"]")).join("\n");
+ try{await navigator.clipboard.writeText(txt);dmsg("Diagnose kopiert – enthält keine Bestände.")}catch(e){$("box").value=txt;dmsg("Diagnose steht im Feld.")}});
+$("dgClr").addEventListener("click",()=>{DG.clear();drawDiag()});
+{const sv0=setView;setView=function(v){sv0(v);if(v==="data")drawDiag()}}
+/* --- verschlüsselte Sicherung (AES-GCM, PBKDF2) --- */
+const B64={e:b=>{let s="";const a=new Uint8Array(b);for(let i=0;i<a.length;i+=8192)s+=String.fromCharCode.apply(null,a.subarray(i,i+8192));return btoa(s)},d:s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0))};
+async function encKey(pw,salt,it){const k=await crypto.subtle.importKey("raw",new TextEncoder().encode(pw),"PBKDF2",false,["deriveKey"]);return crypto.subtle.deriveKey({name:"PBKDF2",salt,iterations:it,hash:"SHA-256"},k,{name:"AES-GCM",length:256},false,["encrypt","decrypt"])}
+async function encTxt(txt,pw){const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),it=310000,k=await encKey(pw,salt,it),ct=await crypto.subtle.encrypt({name:"AES-GCM",iv},k,new TextEncoder().encode(txt));return JSON.stringify({app:"depot-enc",v:1,kdf:"PBKDF2-SHA256",it,salt:B64.e(salt),iv:B64.e(iv),ct:B64.e(ct)})}
+async function decTxt(o,pw){const k=await encKey(pw,B64.d(o.salt),o.it||310000);const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:B64.d(o.iv)},k,B64.d(o.ct));return new TextDecoder().decode(pt)}
+$("expFile").insertAdjacentHTML("afterend",'<button class="btn" id="expEnc" type="button">Verschlüsselte Datei sichern</button>');
+$("expEnc").addEventListener("click",async()=>{if(!(window.crypto&&crypto.subtle)){dmsg("Verschlüsselung wird hier nicht unterstützt.",true);return}
+ const p1=prompt("Passwort für die Sicherung (mind. 10 Zeichen). Ohne dieses Passwort lässt sich die Datei nicht öffnen.");if(p1===null)return;if(p1.length<10){dmsg("Passwort zu kurz – mindestens 10 Zeichen.",true);return}
+ const p2=prompt("Passwort wiederholen");if(p2!==p1){dmsg("Passwörter stimmen nicht überein.",true);return}
+ S.bkAt=Date.now();save();drawMeta();dmsg("Verschlüssele …");
+ const txt=await encTxt(JSON.stringify({app:"depot-backup",ver:VER,at:new Date().toISOString(),state:S,jr:JR||undefined,rec:{asi:MK.asi||[],cap:MK.cap||[],dom:MK.dom||[],mine:MK.mine||[]}}),p1),name="depot-backup-"+new Date().toISOString().slice(0,10)+".enc.json";
+ try{const f=new File([txt],name,{type:"application/json"});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});dmsg("Verschlüsselte Sicherung übergeben. In „Dateien“ sichern.");return}}catch(e){if(e&&e.name==="AbortError"){dmsg("Abgebrochen.");return}}
+ try{const u=URL.createObjectURL(new Blob([txt],{type:"application/json"})),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);dmsg("Verschlüsselte Sicherung erstellt: "+name)}catch(e){$("box").value=txt;dmsg("Datei konnte nicht erstellt werden – verschlüsselter Text steht im Feld.",true)}});
+{const di0=doImport;doImport=function(txt){let o=null;if(/"app"\s*:\s*"depot-enc"/.test(txt)){try{const a=txt.indexOf("{"),b=txt.lastIndexOf("}");o=JSON.parse(txt.slice(a,b+1))}catch(e){}}
+ if(!o||o.app!=="depot-enc"){di0(txt);return}const pw=prompt("Passwort der verschlüsselten Sicherung");if(pw===null)return;dmsg("Entschlüssele …");
+ decTxt(o,pw).then(pt=>di0(pt)).catch(()=>dmsg("Falsches Passwort oder beschädigte Datei.",true))}}
 
 applySub();
 render();bgRender();
