@@ -402,7 +402,7 @@ svg text[fill="var(--mut)"]{font-size:10px;font-weight:500}
 </div>
 </section>
 
-<section id="positionen" data-v="home">
+<section id="positionen" data-v="pos">
 <h2>Positionen</h2>
 <div class="cl">Ansicht</div>
 <div class="chips seg" id="vw"></div>
@@ -924,6 +924,7 @@ svg text[fill="var(--mut)"]{font-size:10px;font-weight:500}
 <div id="sheet" role="dialog" aria-modal="true" aria-labelledby="shT" hidden><div class="grab"></div><div id="shC"></div></div>
 <nav class="tabs" aria-label="Bereiche" id="tabs">
 <button type="button" data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="3,17 9,11 13,14 21,6"/><polyline points="16,6 21,6 21,11"/></svg>Depot</button>
+<button type="button" data-tab="pos"><svg viewBox="0 0 24 24" aria-hidden="true"><line x1="9" y1="6" x2="20" y2="6"/><line x1="9" y1="12" x2="20" y2="12"/><line x1="9" y1="18" x2="20" y2="18"/><circle cx="4.5" cy="6" r="1.3"/><circle cx="4.5" cy="12" r="1.3"/><circle cx="4.5" cy="18" r="1.3"/></svg>Positionen</button>
 <button type="button" data-tab="ana"><svg viewBox="0 0 24 24" aria-hidden="true"><line x1="6" y1="20" x2="6" y2="11"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="18" y1="20" x2="18" y2="14"/></svg>Analyse</button>
 <button type="button" data-tab="plan"><svg viewBox="0 0 24 24" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><circle cx="9" cy="7" r="2.2"/><line x1="4" y1="12" x2="20" y2="12"/><circle cx="15" cy="12" r="2.2"/><line x1="4" y1="17" x2="20" y2="17"/><circle cx="8" cy="17" r="2.2"/></svg>Planen</button>
 <button type="button" data-tab="jrn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h11a1 1 0 0 1 1 1v15H7a1 1 0 0 1-1-1z"/><line x1="9.5" y1="9" x2="14.5" y2="9"/><line x1="9.5" y1="13" x2="14.5" y2="13"/></svg>Journal</button>
@@ -1140,7 +1141,7 @@ $("shC").addEventListener("change",e=>{const t=e.target.dataset&&e.target.datase
 $("hideBtn").addEventListener("click",()=>{S.hide=!S.hide;save();render();if(SHT)$("shC").innerHTML=sheetHTML(by(SHT))});
 $("cm").addEventListener("click",e=>{const b=e.target.closest("[data-m]");if(b){MODE=b.dataset.m;drawChart();if(/^\d+$/.test(MODE))hStart()}});
 {const c=$("chart");c.addEventListener("pointerdown",chartTouch);c.addEventListener("pointermove",chartTouch);c.addEventListener("pointerleave",chartLeave);c.addEventListener("pointerup",e=>{if(e.pointerType!=="mouse")setTimeout(chartLeave,1500)});c.addEventListener("pointercancel",chartLeave)}
-const VT={home:"Depot",pos:"Depot",mkt:"Markt",ana:"Analyse",plan:"Planen",jrn:"Journal",wis:"Wissen",data:"Daten",more:"Mehr"};
+const VT={home:"Depot",pos:"Positionen",mkt:"Markt",ana:"Analyse",plan:"Planen",jrn:"Journal",wis:"Wissen",data:"Daten",more:"Mehr"};
 function setView(v){if(!VT[v])v="home";document.body.dataset.view=v;$("barT").textContent=VT[v]||"";closeSheet();$("tabs").querySelectorAll("[data-tab]").forEach(b=>{if(b.dataset.tab===v)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});try{sessionStorage.setItem("depot-view",v)}catch(e){}window.scrollTo(0,0);if(v==="home")drawChart();if(v==="mkt")renderMarket();if(v==="wis")renderWis();if(v==="data")bgRender();drawViz()}
 $("tabs").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(b)setView(b.dataset.tab)});
 $("goData").addEventListener("click",()=>setView("data"));
@@ -1547,7 +1548,7 @@ function autoSync(){if(!S.auto||document.hidden||!D.length||S.bgOff)return;const
 $("autoCb").checked=!!S.auto;$("autoCb").addEventListener("change",e=>{S.auto=e.target.checked;save();if(S.auto)autoSync()});
 document.addEventListener("visibilitychange",()=>{if(document.hidden){svFlush();if(bgTimer){clearInterval(bgTimer);bgTimer=null}if(hTimer){clearTimeout(hTimer);hTimer=null}}else setTimeout(()=>{autoSync();hStart();if(!mBusy)mRun();bgRender()},700)});window.addEventListener("pagehide",svFlush);setInterval(autoSync,60e3);setTimeout(autoSync,1200);
 $("wdBtn").addEventListener("click",async()=>{const txt=JSON.stringify({app:"depot-widget",at:new Date().toISOString(),coins:D.map(d=>[d.t,d.id,d.q])});try{await navigator.clipboard.writeText(txt);dmsg("Für das Widget kopiert. Jetzt Scriptable öffnen und das Widget-Skript einmal starten.")}catch(e){$("box").value=txt;$("box").focus();$("box").select();dmsg("Text steht im Feld – bitte kopieren, dann Scriptable öffnen und das Skript starten.")}});
-const VER="52",VERD="17.12.2026";
+const VER="53",VERD="17.12.2026";
 function drawMv(pass){const P=[["1","24 h",8],["7","7 T",20],["30","30 T",40],["90","90 T",60]],cur=P.find(p=>p[0]===UI.mp)||P[0],N=+cur[0];
  $("srt").innerHTML=P.map(f=>`<button type="button" class="chip" data-s="${f[0]}" aria-pressed="${cur[0]===f[0]}">${f[1]}</button>`).join("");$("qnote").hidden=true;
  const rows=D.filter(pass).map(d=>{const r=retN(d,N);return{d,r,e:r!==null&&isFinite(r)&&r>-100?pnlR(d,N,r):0}}),tot=rows.reduce((a,x)=>a+x.e,0),ok=rows.filter(x=>x.r!==null&&isFinite(x.r)),up=ok.filter(x=>x.r>=0).sort((a,b)=>b.r-a.r),dn=ok.filter(x=>x.r<0).sort((a,b)=>a.r-b.r),no=rows.filter(x=>x.r===null||!isFinite(x.r)),srt=ok.map(x=>x.r).sort((a,b)=>a-b),med=srt.length?(srt[Math.floor((srt.length-1)/2)]+srt[Math.ceil((srt.length-1)/2)])/2:null,bt=btcRet(N);
@@ -1746,7 +1747,7 @@ function szOut(){const X=+(S.sz&&S.sz.btc)||0,c=scnCalc(X),m=v=>S.hide?"••�
  const srt=c.rows.slice().sort((a,b)=>Math.abs(b.d.v*b.mid)-Math.abs(a.d.v*a.mid)),show=VZ.szAll?srt:srt.slice(0,10);
  $("szT").innerHTML=`<div class="cl" style="margin-top:14px">Je Coin: Faktor zu Bitcoin und erwartete Bewegung</div><div class="anh" style="grid-template-columns:86px 46px minmax(0,1fr) 60px"><span>Coin</span><span style="text-align:right">Faktor</span><span style="text-align:right">Spanne</span><span style="text-align:right">Mitte</span></div>`+show.map(r=>`<button type="button" class="anr" style="grid-template-columns:86px 46px minmax(0,1fr) 60px" data-t="${r.d.t}"><b>${ico(r.d.t)}${r.d.t}</b><span style="text-align:right" class="${r.B.own?"":"ank"}">${r.B.b.toLocaleString("de-DE",{minimumFractionDigits:1,maximumFractionDigits:1})}${r.B.own?"":"*"}</span><span class="ank" style="text-align:right">${sg(r.lo,0)} bis ${sg(r.hi,0)} %</span><span style="text-align:right"><b class="${cls(r.mid)}">${sg(r.mid,0)} %</b></span></button>`).join("")+`<button type="button" class="lnk" id="szMore" style="margin-top:6px">${VZ.szAll?"Nur die 10 mit der größten Wirkung":"Alle "+srt.length+" zeigen"}</button>`+(c.rows.some(r=>!r.B.own)?'<p class="note">* Für diesen Coin fehlt genug eigene Historie; genommen wird der mittlere Faktor seiner Klasse.</p>':"")}
 function drawSz(){SCN=scnFit();const X=+(S.sz&&S.sz.btc)||0;
- $("szB").innerHTML=`<div class="tgh"><span>Bitcoin verändert sich um</span><span><b id="szBv"></b></span></div><input type="range" min="-50" max="100" step="5" value="${X}" data-sz="btc" aria-label="Bitcoin-Veränderung in Prozent"><div class="chips" id="szQ" style="margin-top:6px"></div>`;
+ $("szB").innerHTML=`<div class="tgh"><span>Bitcoin verändert sich um</span><span><b id="szBv"></b></span></div><input type="range" min="-50" max="200" step="5" value="${X}" data-sz="btc" aria-label="Bitcoin-Veränderung in Prozent"><div class="chips" id="szQ" style="margin-top:6px"></div>`;
  if(SCN){const T=D.reduce((a,d)=>a+d.v,0),fw=k=>D.reduce((a,d)=>a+d.v*scnBeta(d,k).b,0)/T,own=D.filter(d=>SCN.out[d.t]&&SCN.out[d.t].u),beat=own.filter(d=>SCN.out[d.t].u.b>1).length,f1=v=>v.toLocaleString("de-DE",{minimumFractionDigits:2,maximumFractionDigits:2}),dm=k=>new Date(k*864e5).toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit",year:"2-digit"});
   $("szD").innerHTML=`<div class="kp" style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><div class="k" style="background:var(--fill);border-radius:14px;padding:12px"><div class="l sub">Depot-Faktor, wenn Bitcoin steigt</div><div class="v" style="font-size:22px;font-weight:700;text-align:left">${f1(fw("u"))}</div><div class="x sub">aus ${SCN.nUp} Phasen</div></div><div class="k" style="background:var(--fill);border-radius:14px;padding:12px"><div class="l sub">Depot-Faktor, wenn Bitcoin fällt</div><div class="v" style="font-size:22px;font-weight:700;text-align:left">${f1(fw("d"))}</div><div class="x sub">aus ${SCN.nDn} Phasen</div></div></div><p class="note" style="margin-top:8px">Faktor 1,0 heißt: bewegt sich wie Bitcoin. ${beat} von ${own.length} deiner Coins mit eigener Historie stiegen in Bitcoin-Anstiegen stärker als Bitcoin.</p>`;
   const eps=SCN.epU.concat(SCN.epD).sort((a,b)=>a.k-b.k),mx=Math.max(...eps.flatMap(e=>[Math.abs(e.btc),Math.abs(e.dep)]),1);
@@ -2200,7 +2201,7 @@ window.__dbg=()=>({D,ALL});
  const nar0=document.querySelector('section[data-v="ana"][data-s="nar"]');
  const sk=document.createElement("section");sk.dataset.v="ana";sk.dataset.s="nar";sk.innerHTML=`<h2>Sektor-Karte</h2><div class="chips seg" id="skM"></div><div style="margin-top:8px;height:380px"><svg id="skC" style="width:100%;height:100%;display:block" role="img" aria-label="Depot nach Sektoren, Fläche nach Wert"></svg></div><div id="skT" style="margin-top:10px"></div><p class="note">Fläche = Wert im Depot, gruppiert nach Narrativ. Feld antippen öffnet den Coin. Rendite je Sektor gewichtet nach Wert, mit heutigen Mengen.</p>`;mv(sk,nar0);
  const k0=$("anK")&&$("anK").closest("section");
- const sz=document.createElement("section");sz.dataset.v="ana";sz.dataset.s="ant";sz.innerHTML=`<h2>Schichtung nach Marktgröße</h2><div id="szB"></div><p class="note">Einteilung nach der Marktkapitalisierung der Coins (letzter Sync): Large ab 10 Mrd. €, Mid ab 1 Mrd. €, Small ab 100 Mio. €, darunter Micro. Je kleiner, desto stärker schwanken Kurse und Liquidität.</p>`;
+ const sz=document.createElement("section");sz.dataset.v="ana";sz.dataset.s="ant";sz.innerHTML=`<h2>Schichtung nach Marktgröße</h2><div id="mcB"></div><p class="note">Einteilung nach der Marktkapitalisierung der Coins (letzter Sync): Large ab 10 Mrd. €, Mid ab 1 Mrd. €, Small ab 100 Mio. €, darunter Micro. Je kleiner, desto stärker schwanken Kurse und Liquidität.</p>`;
  const ag=document.createElement("section");ag.dataset.v="ana";ag.dataset.s="ant";ag.innerHTML=`<h2>Alter des Bestands</h2><div id="agB"></div><p class="note">Wie lange der heutige Bestand schon gehalten wird, nach dem Prinzip „zuerst gekauft, zuerst verkauft“ aus dem Journal. Bewertet zum aktuellen Kurs.</p>`;
  if(k0){mv(sz,k0);mv(ag,k0)}
  {const h=$("rdC")&&$("rdC").closest("section").querySelector("h2");if(h)h.textContent="Eingezahltes Geld gegen Bitcoin"}
@@ -2235,7 +2236,7 @@ function drawSk(){const s=$("skC");if(!s||!vis("skC"))return;const W=s.clientWid
 document.addEventListener("click",e=>{const b=e.target.closest("[data-sk]");if(b){VZ.sk=b.dataset.sk;drawSk();return}const g=e.target.closest("#skC g[data-t]");if(g)openSheet(g.dataset.t)});
 /* --- Schichtung nach Marktgröße --- */
 const SZC=[["L","Large Cap","ab 10 Mrd. €",1e4,"#2E86DE"],["M","Mid Cap","1 bis 10 Mrd. €",1e3,"#6BAED6"],["S","Small Cap","100 Mio. bis 1 Mrd. €",100,"#F39C12"],["X","Micro Cap","unter 100 Mio. €",0,"#E74C3C"]];
-function drawSz38(){const b=$("szB");if(!b||!b.offsetParent)return;const T=D.reduce((a,d)=>a+d.v,0)||1,cl=d=>{const m=S.mk&&S.mk[d.t];if(!m||!(m[0]>0))return null;return SZC.find(c=>m[0]>=c[3])[0]};
+function drawSz38(){const b=$("mcB");if(!b||!b.offsetParent)return;const T=D.reduce((a,d)=>a+d.v,0)||1,cl=d=>{const m=S.mk&&S.mk[d.t];if(!m||!(m[0]>0))return null;return SZC.find(c=>m[0]>=c[3])[0]};
  const rows=SZC.map(c=>{const xs=D.filter(d=>cl(d)===c[0]);return{c,xs,v:xs.reduce((a,d)=>a+d.v,0)}}),nd=D.filter(d=>cl(d)===null),ndv=nd.reduce((a,d)=>a+d.v,0);
  b.innerHTML=stackH(rows.map(r=>({v:r.v,c:r.c[4]})).concat([{v:ndv,c:"var(--e2)"}]))+`<div class="lr lrh"><span>Klasse</span><span></span><span class="lrp">Anteil</span><span class="lrx">30 T</span></div>`+rows.map(r=>lrow(r.c[4],r.c[1],r.xs.length+" Pos. · "+r.c[2]+(r.xs.length?" · "+r.xs.sort((a,b)=>b.v-a.v).slice(0,3).map(d=>d.t).join(", "):""),r.v/T*100,rTxt(wRet(r.xs,30)))).join("")+(nd.length?`<p class="note" style="margin-top:6px">Ohne Marktdaten: ${nd.map(d=>d.t).join(", ")}.</p>`:"")}
 /* --- Alter des Bestands --- */
@@ -2546,7 +2547,7 @@ Object.keys(GRP).forEach(v=>$(v+"Sub").addEventListener("click",e=>{const b=e.ta
 {const dvG=drawViz;drawViz=function(){const v=document.body.dataset.view,G=GRP[v];if(!G){dvG();return}const L=G[GS[v]]||[];if(!L.length){dvG();return}L.forEach(s=>{SUB[v]=s;dvG()})}}
 /* Mehr-Seite und Zurück */
 const MORE=new Set(["mkt","wis","data"]);
-{const sv1=setView;setView=function(v){let jump=null;if(v==="pos"){v="home";jump="positionen"}sv1(v);const cur=MORE.has(v)?"more":v;$("tabs").querySelectorAll("[data-tab]").forEach(b=>{if(b.dataset.tab===cur)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});$("bkM").hidden=!MORE.has(v);if(jump){const e=$(jump);if(e)setTimeout(()=>e.scrollIntoView({block:"start"}),60)}}}
+{const sv1=setView;setView=function(v){let jump=null;sv1(v);const cur=MORE.has(v)?"more":v;$("tabs").querySelectorAll("[data-tab]").forEach(b=>{if(b.dataset.tab===cur)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});$("bkM").hidden=!MORE.has(v);if(jump){const e=$(jump);if(e)setTimeout(()=>e.scrollIntoView({block:"start"}),60)}}}
 $("bkM").addEventListener("click",()=>setView("more"));
 $("more").addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(!b)return;const v=b.dataset.go;if(b.dataset.gs&&SUBS[v]){SUB[v]=b.dataset.gs;applySub()}setView(v);const t=b.dataset.to&&$(b.dataset.to);if(t)setTimeout(()=>t.scrollIntoView({block:"start"}),80)});
 /* Heute: Termine der nächsten 7 Tage für gehaltene Coins */
