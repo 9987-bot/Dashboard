@@ -742,7 +742,7 @@ svg text[fill="var(--mut)"]{font-size:10px;font-weight:500}
 <div id="kpHead"></div>
 <div class="cl" style="margin-top:16px">Der Weg vom eingezahlten Geld zum heutigen Wert</div>
 <div id="kpWf"></div>
-<p class="note">„Netto eingezahlt“ sind alle Käufe gegen Euro abzüglich der Verkäufe gegen Euro. Der heutige Wert rechnet mit den Mengen aus dem Journal. Gebühren und Sonstiges ist der Rest, der sich nicht einzelnen Coins zuordnen lässt.</p>
+<p class="note">„Netto eingezahlt“ sind alle Käufe mit eigenem Geld (Euro, auch Käufe auf Kraken-Kredit) abzüglich der Verkäufe gegen Euro. Kredite zählen wie Barkäufe; Tilgungen mit Coins zählen als Entnahme. Der heutige Wert rechnet mit den Mengen aus dem Journal. Gebühren und Sonstiges ist der Rest, der sich nicht einzelnen Coins zuordnen lässt (Auszahlungs- und Kreditgebühren). Ist er positiv, fehlt eine Einzahlung im Journal.</p><div class="cl" style="margin-top:16px">Prüfung der Rechnung</div><div id="kpChk"></div>
 </section>
 <section>
 <h2>Einzahlungen je Monat</h2>
@@ -1547,7 +1547,7 @@ function autoSync(){if(!S.auto||document.hidden||!D.length||S.bgOff)return;const
 $("autoCb").checked=!!S.auto;$("autoCb").addEventListener("change",e=>{S.auto=e.target.checked;save();if(S.auto)autoSync()});
 document.addEventListener("visibilitychange",()=>{if(document.hidden){svFlush();if(bgTimer){clearInterval(bgTimer);bgTimer=null}if(hTimer){clearTimeout(hTimer);hTimer=null}}else setTimeout(()=>{autoSync();hStart();if(!mBusy)mRun();bgRender()},700)});window.addEventListener("pagehide",svFlush);setInterval(autoSync,60e3);setTimeout(autoSync,1200);
 $("wdBtn").addEventListener("click",async()=>{const txt=JSON.stringify({app:"depot-widget",at:new Date().toISOString(),coins:D.map(d=>[d.t,d.id,d.q])});try{await navigator.clipboard.writeText(txt);dmsg("Für das Widget kopiert. Jetzt Scriptable öffnen und das Widget-Skript einmal starten.")}catch(e){$("box").value=txt;$("box").focus();$("box").select();dmsg("Text steht im Feld – bitte kopieren, dann Scriptable öffnen und das Skript starten.")}});
-const VER="49",VERD="14.12.2026";
+const VER="50",VERD="17.12.2026";
 function drawMv(pass){const P=[["1","24 h",8],["7","7 T",20],["30","30 T",40],["90","90 T",60]],cur=P.find(p=>p[0]===UI.mp)||P[0],N=+cur[0];
  $("srt").innerHTML=P.map(f=>`<button type="button" class="chip" data-s="${f[0]}" aria-pressed="${cur[0]===f[0]}">${f[1]}</button>`).join("");$("qnote").hidden=true;
  const rows=D.filter(pass).map(d=>{const r=retN(d,N);return{d,r,e:r!==null&&isFinite(r)&&r>-100?pnlR(d,N,r):0}}),tot=rows.reduce((a,x)=>a+x.e,0),ok=rows.filter(x=>x.r!==null&&isFinite(x.r)),up=ok.filter(x=>x.r>=0).sort((a,b)=>b.r-a.r),dn=ok.filter(x=>x.r<0).sort((a,b)=>a.r-b.r),no=rows.filter(x=>x.r===null||!isFinite(x.r)),srt=ok.map(x=>x.r).sort((a,b)=>a-b),med=srt.length?(srt[Math.floor((srt.length-1)/2)]+srt[Math.ceil((srt.length-1)/2)])/2:null,bt=btcRet(N);
@@ -1761,6 +1761,24 @@ VZ.jf="";VZ.jn=40;VZ.jt="";
 const JTY={buy:"Kauf",sell:"Verkauf",earn:"Ertrag",xfer:"Transfer",in:"Einzahlung",out:"Auszahlung",fee:"Gebühr"};
 function jrRows(arr){const tx=[];(arr||[]).forEach(r=>{if(!Array.isArray(r))return;const ts=+r[0],ty=String(r[1]||""),t=String(r[2]||"").toUpperCase().slice(0,12),q=+r[3],e=r[4]===null||r[4]===undefined?null:+r[4],f=+r[5]||0;if(!(ts>1e9)||!JTY[ty]||!t||!(q>0)||!isFinite(q)||(e!==null&&!isFinite(e)))return;tx.push([Math.round(ts),ty,t,q,e,f,String(r[6]||"").slice(0,20),String(r[7]||"").slice(0,80)])});return tx}
 function jrStore(){try{localStorage.setItem(JK,JSON.stringify(JR));return""}catch(e){return"Journal ist zu groß für den Gerätespeicher."}}
+/* ===== v50: Umstellungen (gleiches Projekt, neuer Ticker) + Einzahlungsregeln ===== */
+const MIG=[{a:"CPOOL",b:"CLEAR",r:1,lab:"CPOOL→CLEAR (11/2026)"}];
+function jrNorm(J){if(!J||!Array.isArray(J.tx))return false;let ch=false;
+ MIG.forEach(m=>{if(!J.tx.some(r=>r[2]===m.a))return;ch=true;
+  J.tx=J.tx.filter(r=>!(/^Token-Umstellung/.test(r[7]||"")&&((r[1]==="out"&&r[2]===m.a)||(r[1]==="in"&&r[2]===m.b))));
+  J.tx.forEach(r=>{if(r[2]===m.a){r[2]=m.b;if(m.r!==1)r[3]=+(r[3]*m.r).toPrecision(12)}});
+  if(Array.isArray(J.open)){J.open=J.open.map(x=>String(x).replace(m.lab+", ",""));J.open.push(m.lab+": 1:1-Umbenennung desselben Projekts. Alle "+m.a+"-Buchungen laufen unter "+m.b+" weiter, Einstand und Kaufdaten bleiben erhalten.")}});
+ return ch}
+if(jrNorm(JR))jrStore();
+/* Geldfluss einer Buchung: + eigenes Geld rein, − raus. Kredit zählt wie Barkauf. */
+function jDep(r){const ty=r[1],n=r[7]||"",e=+r[4]||0,f=+r[5]||0;
+ if(ty==="buy")return /← EUR$/.test(n)||/^Kauf$/.test(n)?e+f:0;
+ if(ty==="sell")return /→ EUR$/.test(n)?-(e-f):0;
+ if(ty==="in")return /Herkunft offen|^Kredit aufgenommen/.test(n)?e:0;
+ if(ty==="out")return /^Kredit getilgt/.test(n)?-r[3]:0;
+ return 0}
+const jSrcOk=r=>jDep(r)!==0||/← ?\S+$|^aus Sicherheiten|Trenches|mit EURC|^Tausch/.test(r[7]||"");
+
 function jrImport(j){if(!j)return"Journal ohne Buchungen.";
  if(Array.isArray(j.add)){const add=jrRows(j.add);if(!add.length)return"Keine gültigen neuen Buchungen gefunden.";const base=JR&&JR.tx?JR.tx:[],key=r=>r.slice(0,7).join("|"),have=new Set(base.map(key)),neu=add.filter(r=>!have.has(key(r)));if(!neu.length)return"Diese Buchungen sind schon im Journal.";
   neu.forEach(r=>{const d=ALL.find(x=>x.t===r[2]);if(!d)return;const cur=+S.q[r[2]]||0,dl=r[1]==="buy"||r[1]==="earn"||r[1]==="in"?r[3]:r[1]==="sell"||r[1]==="out"||r[1]==="fee"?-r[3]:0;if(dl)S.q[r[2]]=+Math.max(0,cur+dl).toPrecision(12)});
@@ -1934,7 +1952,7 @@ function wsBuild(){if(!JR||!JR.tx||!JR.tx.length)return null;const tx=JR.tx,toda
  tx.forEach(r=>{const[ts,ty,t,q,e]=r,k=Math.max(0,Math.min(n-1,Math.floor(ts/86400)-d0)),nt=r[7]||"";
   if(ty==="buy"||ty==="earn"||ty==="in")dq(t,k,q);else if(ty==="sell"||ty==="out"||ty==="fee")dq(t,k,-q);
   if((ty==="buy"||ty==="sell"||ty==="earn")&&e>0&&q>0)(PP[t]||(PP[t]=[])).push([ts/86400-d0,e/q]);
-  if(ty==="buy"&&/← EUR$/.test(nt))inv[k]+=e||0;else if(ty==="sell"&&/→ EUR$/.test(nt))inv[k]-=e||0;else if(ty==="in"&&/Herkunft offen/.test(nt))inv[k]+=e||0;
+  {const dv=jDep(r);if(dv)inv[k]+=dv}
   if(/^Kredit aufgenommen/.test(nt))loan[k]+=q;else if(/^Kredit getilgt/.test(nt))loan[k]-=q});
  const val=new Float64Array(n),ex=new Float64Array(n);
  Object.keys(Q).forEach(t=>{const q=Q[t];for(let k=1;k<n;k++)q[k]+=q[k-1];const d=byA(t),h=PH[t]&&PH[t].p&&PH[t].p.length?PH[t]:null,pts=(PP[t]||[]).slice();
@@ -1944,7 +1962,7 @@ function wsBuild(){if(!JR||!JR.tx||!JR.tx.length)return null;const tx=JR.tx,toda
    if(h&&hi>=0&&hi<h.p.length&&h.p[hi]>0){p=h.p[hi];isx=true}
    else{while(j<pts.length-1&&pts[j+1][0]<=k)j++;const a=pts[j],b=pts[j+1];if(k<=a[0]||!b)p=a[1];else{const w=(k-a[0])/((b[0]-a[0])||1);p=Math.exp(Math.log(a[1])*(1-w)+Math.log(b[1])*w)}}
    const v=Math.max(0,q[k])*p;val[k]+=v;if(isx)ex[k]+=v}});
- let ci=0,cl=0;const pts=[],ip=[];let xs=-1;for(let k=0;k<n;k++){ci+=inv[k];cl+=loan[k];const v=val[k]-cl,t=k===n-1?Date.now():(k+d0)*864e5+432e5;pts.push({t,v});ip.push({t,v:ci});if(xs<0&&val[k]>0&&ex[k]/val[k]>=.8)xs=k}
+ let ci=0,cl=0;const pts=[],ip=[];let xs=-1;for(let k=0;k<n;k++){ci+=inv[k];cl+=loan[k];const v=val[k],t=k===n-1?Date.now():(k+d0)*864e5+432e5;pts.push({t,v});ip.push({t,v:ci});if(xs<0&&val[k]>0&&ex[k]/val[k]>=.8)xs=k}
  WSK=key;WSC={fl:inv,pts,inv:ip,xs,d0,n,exN:Object.keys(Q).filter(t=>PH[t]&&PH[t].p&&PH[t].p.length).length};return WSC}
 const chartPts0=chartPts;
 chartPts=function(mode){if(mode==="1d"){const N=25,o=new Array(N).fill(0);let any=false;D.forEach(d=>{const sp=S.spark[d.t];if(sp&&sp.length>14){any=true;const a=Math.round((sp.length-1)*6/7),L=sp.length-1-a;for(let i=0;i<N;i++)o[i]+=d.q*sp[a+Math.round(i*L/(N-1))]*S.fx}else for(let i=0;i<N;i++)o[i]+=d.v});if(!any)return{pts:null,note:"Die Tagesansicht erscheint nach dem ersten Sync."};const now=Date.now(),T=D.reduce((a,d)=>a+d.v,0);o[N-1]=T;return{pts:o.map((v,i)=>({t:now-(N-1-i)/(N-1)*864e5,v})),lab:"in 24 Stunden",note:"Letzte 24 Stunden in Stundenschritten: heutige Mengen mal Stundenkurse. Stand ist der letzte Sync; Käufe von heute sind nicht herausgerechnet."}}
@@ -2053,13 +2071,13 @@ function kapCalc(){if(!hasJr())return null;const w=wsBuild();if(!w)return null;c
  let trO=0,trI=0;const mk=ts=>{const d=new Date(ts*1000);return d.getFullYear()*12+d.getMonth()},M={},Y={},gm=i=>M[i]||(M[i]={i,dep:{},net:0,buy:{}}),gy=y=>Y[y]||(Y[y]={y,dep:0,buy:0,now:0,nowB:0});
  JR.tx.forEach(r=>{const[ts,ty,t,q,e]=r,n=r[7]||"",o=gm(mk(ts)),yo=gy(new Date(ts*1000).getFullYear());
   if(/^Gate Trenches Einsatz/.test(n))trO+=e||0;else if(/^Gate Trenches Rück/.test(n))trI+=e||0;
-  if(ty==="buy"&&/← EUR$/.test(n)){o.dep[r[6]]=(o.dep[r[6]]||0)+(e||0);o.net+=e||0;yo.dep+=e||0}else if(ty==="sell"&&/→ EUR$/.test(n)){o.dep[r[6]]=(o.dep[r[6]]||0)-(e||0);o.net-=e||0;yo.dep-=e||0}
+  {const dv=jDep(r);if(dv){o.dep[r[6]]=(o.dep[r[6]]||0)+dv;o.net+=dv;yo.dep+=dv}}
   if(ty==="buy"&&!KSTB.test(t)&&t!=="EURC"&&e>0&&!/Trenches/.test(n)){const b=o.buy[t]||(o.buy[t]={t,e:0,q:0});b.e+=e;b.q+=q;const d=byA(t);yo.buy+=e;if(d){yo.nowB+=e;yo.now+=q*price(d)}}});
  const tr=trO-trI,other=inv+earn+real+open-noP-V-tr;return{inv,V,open,noP,noL,real:real+0,earn,tr,other,M,Y,cs}}
 function drawKap(){const K=kapCalc();$("kpEmpty").hidden=!!K;$("kpBox").hidden=!K;if(!K)return;const m=(v,d=0)=>S.hide?"••••":eur(v,d),sm=v=>S.hide?"••••":sg(v,0)+" €",pc0=(a,b)=>b>0?Math.round(a/b*100):0;
  /* Balken + Wasserfall */
- const lossO=Math.max(0,-K.open),lossR=Math.max(0,-K.real)+Math.max(0,K.tr),rest=Math.max(0,K.noP+Math.max(0,K.other)),tot=Math.max(K.V+lossO+lossR+rest,1),seg=[["Noch da",K.V,"var(--e1)"],["Buchverlust",lossO,"var(--e2)"],["Realisiert verloren",lossR,"#FF3B30"],["Gebühren, ohne Kurs, Sonstiges",rest,"var(--mut)"]].filter(s=>s[1]>0);
- $("kpHead").innerHTML=`<div class="tot2"><span class="sub">Netto eingezahlt</span><div class="shv num" style="margin:0">${m(K.inv)}</div><div class="d24"><span class="${cls(K.V-K.inv)}">${S.hide?"":sg(K.V-K.inv,0)+" € · "}${sg((K.V/K.inv-1)*100)} %</span> <span class="sub">heute noch ${m(K.V)} wert</span></div></div><div class="ksb">${seg.map(s=>`<i style="width:${(s[1]/tot*100).toFixed(2)}%;background:${s[2]}"></i>`).join("")}</div><div class="elg">${seg.map(s=>`<span><i style="background:${s[2]}"></i>${s[0]} ${m(s[1])} · ${pc0(s[1],tot)} %</span>`).join("")}</div>`;
+ const lossO=Math.max(0,-K.open),lossR=Math.max(0,-K.real)+Math.max(0,K.tr),rest=Math.max(0,K.noP+K.other),tot=Math.max(K.V+lossO+lossR+rest,1),seg=[["Noch da",K.V,"var(--e1)"],["Buchverlust",lossO,"var(--e2)"],["Realisiert verloren",lossR,"#FF3B30"],["Gebühren, ohne Kurs, Sonstiges",rest,"var(--mut)"]].filter(s=>s[1]>0);
+ $("kpHead").innerHTML=`<div class="tot2"><span class="sub">Netto eingezahlt</span><div class="shv num" style="margin:0">${m(K.inv)}</div><div class="d24"><span class="${cls(K.V-K.inv)}">${S.hide?"":sg(K.V-K.inv,0)+" € · "}${sg((K.V/K.inv-1)*100)} %</span> <span class="sub">heute noch ${m(K.V)} wert</span></div></div><div class="ksb">${seg.map(s=>`<i style="width:${(s[1]/tot*100).toFixed(2)}%;background:${s[2]}"></i>`).join("")}</div><div class="elg">${seg.map(s=>`<span><i style="background:${s[2]}"></i>${s[0]} ${m(s[1])} · ${pc0(s[1],tot)} %</span>`).join("")}</div><div class="sub" style="margin-top:4px">100 % = eingezahlt ${m(K.inv)} + Erträge ${m(Math.max(0,K.earn))}${K.real>0||K.open>0?" + Gewinne":""}</div>`;
  const wf=[["Eingezahlt (netto)",K.inv,0],["Erträge aus Earn und Staking",K.earn,1],["Verkäufe: Gewinn/Verlust",K.real,1],["Gate Trenches (Token-Launches)",-K.tr,1],["Bestand: Buchgewinn/-verlust",K.open,1],["Coins ohne Kurs (Einstand)",-K.noP,1],["Gebühren und Sonstiges",-K.other,1],["Wert heute",K.V,2]].filter(r=>r[2]!==1||Math.abs(r[1])>=1);let run=0;const mxW=Math.max(K.inv+Math.max(0,K.earn),K.V,1);
  $("kpWf").innerHTML=wf.map(r=>{let a,b;if(r[2]===1){a=Math.min(run,run+r[1]);b=Math.max(run,run+r[1]);run+=r[1]}else{a=0;b=r[1];if(r[2]===0)run=r[1]}const col=r[2]!==1?"var(--e1)":r[1]>=0?"#34C759":"#FF3B30";return`<div class="kwf"><span>${r[0]}</span><b class="${r[2]===1?cls(r[1]):""}">${r[2]===1?sm(r[1]):m(r[1])}</b><div class="kwt"><i style="left:${(Math.max(0,a)/mxW*100).toFixed(2)}%;width:${Math.max(.6,(b-Math.max(0,a))/mxW*100).toFixed(2)}%;background:${col}"></i></div></div>`}).join("");
  /* Monate */
@@ -2543,6 +2561,23 @@ $("wk").addEventListener("click",()=>{GS.plan="ziel";SUB.plan="ziel";applySub();
  return h+`<details class="wkb"><summary>Wissen: ${esc(c.k||c.n||d.t)}</summary>${row("Was es ist",c.was)}${row("Geschäft",c.biz)}${row("Token und Wert",c.tok)}${row("Partner",c.par)}${row("Konkurrenz",c.kon)}${row("Pro",c.pro)}${row("Contra",c.con)}<button type="button" class="bgl" data-wopen="${d.t}" style="margin-top:8px">Im Wissen öffnen</button></details>`}}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-wopen]");if(!b)return;WZ.coin=b.dataset.wopen;closeSheet();setView("wis")});
 setView(document.body.dataset.view||"home");
+
+/* ===== v50: Import normalisiert Umstellungen, Prüfung der Kapital-Rechnung ===== */
+{const jrImport0=jrImport;jrImport=function(j){const r=jrImport0(j);if(!r&&jrNorm(JR)){JC=null;jrStore()}return r}}
+{const drawKap0=drawKap;drawKap=function(){drawKap0();const el=$("kpChk");if(!el)return;const K=kapCalc();if(!K){el.innerHTML="";return}
+ const m=(v,d=0)=>S.hide?"••••":eur(v,d),dt=t=>new Date(t*1000).toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit",year:"2-digit"}),it=[];
+ const row=(c,s,t,x)=>it.push(`<div style="display:grid;grid-template-columns:18px 1fr;gap:6px;padding:9px 0;border-top:.5px solid var(--ln);text-align:left"><b style="color:${c}">${s}</b><div><div style="font-weight:600">${t}</div>${x?`<div class="sub" style="margin-top:2px">${x}</div>`:""}</div></div>`),ok=(t,x)=>row("#34C759","✓",t,x),bad=(t,x)=>row("#FF9F0A","!",t,x);
+ if(K.other<-25)bad("Wert ohne erfasste Einzahlung: "+m(-K.other),"Im Bestand steckt mehr, als an Geld eingezahlt wurde. Es fehlt eine Einzahlung oder Käufe sind nicht als Kauf mit Euro markiert.");
+ else ok("Rechnung geht auf","Gebühren und Rest: "+m(Math.max(0,K.other)));
+ const uk=JR.tx.filter(r=>r[1]==="buy"&&!KSTB.test(r[2])&&!jSrcOk(r));
+ if(uk.length)bad(uk.length+(uk.length===1?" Kauf":" Käufe")+" ohne erkennbare Geldquelle",uk.slice(-6).reverse().map(r=>dt(r[0])+" "+r[2]+" "+m(r[4]||0)+" · „"+esc(r[7]||"")+"“").join("<br>"));else ok("Jeder Kauf hat eine Geldquelle");
+ const C0=JC||(JC=jrCalc()),dust=w=>{const x=/\(([\d.,]+) Stück\)/.exec(w);return x&&+x[1].replace(/\./g,"").replace(",",".")<1},wc=Object.values(C0).map(c=>({t:c.t,w:c.warn.filter(w=>!dust(w))})).filter(c=>c.w.length&&c.t!=="EURC");
+ if(wc.length)bad(wc.length+" Coins mit Hinweis im Journal",wc.slice(0,8).map(c=>c.t+": "+esc(c.w[0])).join("<br>"));else ok("Alle Verkäufe haben passende Käufe");
+ const df=jrDiffs();if(df.length)bad(df.length+" Coins: Menge in der App ≠ Journal",df.slice(0,10).map(c=>c.t+" App "+(S.hide?"••••":qty(c.d.q||0))+" · Journal "+(S.hide?"••••":qty(c.q))).join("<br>"));else ok("Mengen in der App = Journal");
+ const eu=C0.EURC;if(eu&&eu.q>1)bad("EURC laut Journal: "+qty(eu.q),"Stimmt das mit Kraken überein? Sonst fehlt ein Kauf mit EURC oder eine Tilgung.");
+ const lv={};JR.tx.forEach(r=>{if(r[1]==="buy"||r[1]==="sell")lv[r[6]]=Math.max(lv[r[6]]||0,r[0])});
+ ok("Letzte Käufe/Verkäufe",Object.entries(lv).sort((a,b)=>b[1]-a[1]).map(x=>esc(x[0])+" "+dt(x[1])).join(" · "));
+ el.innerHTML=it.join("")}}
 
 applySub();
 render();bgRender();
