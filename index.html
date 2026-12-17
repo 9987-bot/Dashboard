@@ -1547,7 +1547,7 @@ function autoSync(){if(!S.auto||document.hidden||!D.length||S.bgOff)return;const
 $("autoCb").checked=!!S.auto;$("autoCb").addEventListener("change",e=>{S.auto=e.target.checked;save();if(S.auto)autoSync()});
 document.addEventListener("visibilitychange",()=>{if(document.hidden){svFlush();if(bgTimer){clearInterval(bgTimer);bgTimer=null}if(hTimer){clearTimeout(hTimer);hTimer=null}}else setTimeout(()=>{autoSync();hStart();if(!mBusy)mRun();bgRender()},700)});window.addEventListener("pagehide",svFlush);setInterval(autoSync,60e3);setTimeout(autoSync,1200);
 $("wdBtn").addEventListener("click",async()=>{const txt=JSON.stringify({app:"depot-widget",at:new Date().toISOString(),coins:D.map(d=>[d.t,d.id,d.q])});try{await navigator.clipboard.writeText(txt);dmsg("Für das Widget kopiert. Jetzt Scriptable öffnen und das Widget-Skript einmal starten.")}catch(e){$("box").value=txt;$("box").focus();$("box").select();dmsg("Text steht im Feld – bitte kopieren, dann Scriptable öffnen und das Skript starten.")}});
-const VER="50",VERD="17.12.2026";
+const VER="52",VERD="17.12.2026";
 function drawMv(pass){const P=[["1","24 h",8],["7","7 T",20],["30","30 T",40],["90","90 T",60]],cur=P.find(p=>p[0]===UI.mp)||P[0],N=+cur[0];
  $("srt").innerHTML=P.map(f=>`<button type="button" class="chip" data-s="${f[0]}" aria-pressed="${cur[0]===f[0]}">${f[1]}</button>`).join("");$("qnote").hidden=true;
  const rows=D.filter(pass).map(d=>{const r=retN(d,N);return{d,r,e:r!==null&&isFinite(r)&&r>-100?pnlR(d,N,r):0}}),tot=rows.reduce((a,x)=>a+x.e,0),ok=rows.filter(x=>x.r!==null&&isFinite(x.r)),up=ok.filter(x=>x.r>=0).sort((a,b)=>b.r-a.r),dn=ok.filter(x=>x.r<0).sort((a,b)=>a.r-b.r),no=rows.filter(x=>x.r===null||!isFinite(x.r)),srt=ok.map(x=>x.r).sort((a,b)=>a-b),med=srt.length?(srt[Math.floor((srt.length-1)/2)]+srt[Math.ceil((srt.length-1)/2)])/2:null,bt=btcRet(N);
@@ -2073,7 +2073,7 @@ function kapCalc(){if(!hasJr())return null;const w=wsBuild();if(!w)return null;c
   if(/^Gate Trenches Einsatz/.test(n))trO+=e||0;else if(/^Gate Trenches Rück/.test(n))trI+=e||0;
   {const dv=jDep(r);if(dv){o.dep[r[6]]=(o.dep[r[6]]||0)+dv;o.net+=dv;yo.dep+=dv}}
   if(ty==="buy"&&!KSTB.test(t)&&t!=="EURC"&&e>0&&!/Trenches/.test(n)){const b=o.buy[t]||(o.buy[t]={t,e:0,q:0});b.e+=e;b.q+=q;const d=byA(t);yo.buy+=e;if(d){yo.nowB+=e;yo.now+=q*price(d)}}});
- const tr=trO-trI,other=inv+earn+real+open-noP-V-tr;return{inv,V,open,noP,noL,real:real+0,earn,tr,other,M,Y,cs}}
+ const tr=JR.tx.some(r=>r[2]==="TRENCHES")?0:trO-trI,other=inv+earn+real+open-noP-V-tr;return{inv,V,open,noP,noL,real:real+0,earn,tr,other,M,Y,cs}}
 function drawKap(){const K=kapCalc();$("kpEmpty").hidden=!!K;$("kpBox").hidden=!K;if(!K)return;const m=(v,d=0)=>S.hide?"••••":eur(v,d),sm=v=>S.hide?"••••":sg(v,0)+" €",pc0=(a,b)=>b>0?Math.round(a/b*100):0;
  /* Balken + Wasserfall */
  const lossO=Math.max(0,-K.open),lossR=Math.max(0,-K.real)+Math.max(0,K.tr),rest=Math.max(0,K.noP+K.other),tot=Math.max(K.V+lossO+lossR+rest,1),seg=[["Noch da",K.V,"var(--e1)"],["Buchverlust",lossO,"var(--e2)"],["Realisiert verloren",lossR,"#FF3B30"],["Gebühren, ohne Kurs, Sonstiges",rest,"var(--mut)"]].filter(s=>s[1]>0);
@@ -2578,6 +2578,16 @@ setView(document.body.dataset.view||"home");
  const lv={};JR.tx.forEach(r=>{if(r[1]==="buy"||r[1]==="sell")lv[r[6]]=Math.max(lv[r[6]]||0,r[0])});
  ok("Letzte Käufe/Verkäufe",Object.entries(lv).sort((a,b)=>b[1]-a[1]).map(x=>esc(x[0])+" "+dt(x[1])).join(" · "));
  el.innerHTML=it.join("")}}
+
+/* ===== v52: Korrektur-Configs – "del" entfernt einzelne Buchungen (Datum, Art, Coin, Menge) ===== */
+{const jrImport1=jrImport;jrImport=function(j){if(!j||!Array.isArray(j.del))return jrImport1(j);
+ if(!JR||!JR.tx)return"Kein Journal vorhanden.";let n=0;
+ j.del.forEach(d=>{if(!Array.isArray(d))return;const ts=Math.round(+d[0]),ty=String(d[1]||""),t=String(d[2]||"").toUpperCase(),q=+d[3];
+  const i=JR.tx.findIndex(r=>r[0]===ts&&r[1]===ty&&r[2]===t&&Math.abs(r[3]-q)<=1e-9*Math.max(1,q));if(i<0)return;const r=JR.tx[i];
+  const dd=ALL.find(x=>x.t===t);if(dd){const cur=+S.q[t]||0,dl=ty==="buy"||ty==="earn"||ty==="in"?-r[3]:ty==="sell"||ty==="out"||ty==="fee"?r[3]:0;if(dl)S.q[t]=+Math.max(0,cur+dl).toPrecision(12)}
+  JR.tx.splice(i,1);n++});
+ JC=null;if(Array.isArray(j.add)&&j.add.length){const er=jrImport1({add:j.add});if(er&&!/schon im Journal/.test(er))return er}
+ const er=jrStore();if(er)return er;save();return n||j.add?"":"Zu löschende Buchungen nicht gefunden (schon korrigiert?)."}}
 
 applySub();
 render();bgRender();
