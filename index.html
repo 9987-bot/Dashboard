@@ -56,7 +56,7 @@ h2{font-size:16px;font-weight:600;margin:0 0 8px}
 .tabs button{flex:1;min-height:54px;border:0;background:none;color:var(--mut);font-size:11px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0}
 .tabs button[aria-current=page]{color:var(--ink);font-weight:600}
 .tabs svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-body[data-view=home] [data-v]:not([data-v=home]),body[data-view=pos] [data-v]:not([data-v=pos]),body[data-view=ana] [data-v]:not([data-v=ana]),body[data-view=mkt] [data-v]:not([data-v=mkt]),body[data-view=data] [data-v]:not([data-v=data]),body[data-view=plan] [data-v]:not([data-v=plan]),body[data-view=jrn] [data-v]:not([data-v=jrn]),body[data-view=wis] [data-v]:not([data-v=wis]){display:none}
+body[data-view=home] [data-v]:not([data-v=home]),body[data-view=pos] [data-v]:not([data-v=pos]),body[data-view=ana] [data-v]:not([data-v=ana]),body[data-view=mkt] [data-v]:not([data-v=mkt]),body[data-view=data] [data-v]:not([data-v=data]),body[data-view=plan] [data-v]:not([data-v=plan]),body[data-view=jrn] [data-v]:not([data-v=jrn]),body[data-view=wis] [data-v]:not([data-v=wis]),body[data-view=more] [data-v]:not([data-v=more]){display:none}
 .gd{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px}
 .stale{color:var(--dn)}
 .pbar{height:4px;border-radius:2px;background:var(--soft);overflow:hidden;margin-top:6px}.pbar>i{display:block;height:4px;background:var(--mut)}
@@ -350,19 +350,21 @@ section.cz>:not(h2){display:none!important}section.cz>h2{margin-bottom:0}section
 .csg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 4px}.cst{background:var(--fill);border-radius:14px;padding:10px 12px;min-width:0}.cst span{font-size:12px;color:var(--mut);display:block}.cst b{font-size:17px;font-weight:650;display:block;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}.cst small{display:block;font-size:11.5px;color:var(--mut);margin-top:1px;line-height:1.3}
 svg text{font-variant-numeric:tabular-nums}
 svg text[fill="var(--mut)"]{font-size:10px;font-weight:500}
-#bar{background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none}</style>
+#bar{background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none}body:not([data-view=home]) #tot{font-size:30px;line-height:1.1}body:not([data-view=home]) #asof,body:not([data-view=home]) #alr,body:not([data-view=home]) #bgline{display:none!important}.bkm{display:block;border:0;background:none;color:var(--acc);font-size:16px;font-weight:600;padding:6px 0 0;min-height:36px}.bkm[hidden]{display:none}.mlist{display:flex;flex-direction:column}.mrow{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;text-align:left;border:0;border-top:.5px solid var(--ln);background:none;color:var(--ink);padding:12px 0;min-height:56px}.mrow:first-child{border-top:0}.mrow b{display:block;font-size:16px;font-weight:600}.mrow small{display:block;font-size:12px;color:var(--mut);margin-top:2px}.mrow i{font-style:normal;color:var(--mut);font-size:22px}.wkb{margin-top:12px;border-top:.5px solid var(--ln);padding-top:10px}.wkb summary{font-weight:600;font-size:14px;cursor:pointer;list-style:none}.wkb summary::-webkit-details-marker{display:none}.wkb summary::after{content:" ▾";color:var(--mut)}.wkb[open] summary::after{content:" ▴"}.wkr{margin-top:8px;font-size:13px;line-height:1.45}.wkr .cl{margin:0 0 2px}</style>
 </head>
 <body>
 <div id="sbar" aria-hidden="true"></div>
-<div id="bar" aria-hidden="true"><span id="barT">Übersicht</span><span id="barV" class="num"></span></div>
+<div id="bar" aria-hidden="true"><span id="barT">Depot</span><span id="barV" class="num"></span></div>
 <div class="wrap">
 <div id="ptr" aria-hidden="true"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="6,13 12,19 18,13"/></svg></div>
+<button type="button" class="bkm" id="bkM" hidden>‹ Mehr</button>
 <div class="top" id="uebersicht">
 <div><div class="sub"><span id="npos"></span> Positionen</div><div class="tot num" id="tot">–</div><div class="d24" id="d24"></div><div class="sub" id="asof"></div><button type="button" class="bgl" id="bgline" hidden></button></div>
 <div class="acts"><button id="gear" class="ib" type="button" aria-label="Daten, Sync und Backup"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8"/></svg></button><button id="hideBtn" class="ib" type="button" aria-label="Beträge verbergen" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/><line class="sl" x1="4" y1="20" x2="20" y2="4"/></svg></button><button id="sync" class="ib" type="button" aria-label="Kurse synchronisieren"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><polyline points="20,4 20,8.5 15.5,8.5"/></svg></button></div>
 </div>
 <p class="st" id="st" role="status"></p>
 <button type="button" class="alr" id="alr" hidden></button>
+<button type="button" class="alr" id="wk" data-v="home" style="background:color-mix(in srgb,var(--acc) 14%,transparent)" hidden></button>
 <button type="button" class="alr" id="lag" data-v="home" style="background:color-mix(in srgb,#FF3B30 14%,transparent)" hidden></button>
 <button type="button" class="alr" id="tb" data-v="home" style="background:var(--card);font-weight:500" hidden></button>
 <button type="button" class="upd" id="upd" hidden>Neue Version geladen – antippen zum Neustart</button>
@@ -400,7 +402,7 @@ svg text[fill="var(--mut)"]{font-size:10px;font-weight:500}
 </div>
 </section>
 
-<section id="positionen" data-v="pos">
+<section id="positionen" data-v="home">
 <h2>Positionen</h2>
 <div class="cl">Ansicht</div>
 <div class="chips seg" id="vw"></div>
@@ -876,6 +878,17 @@ svg text[fill="var(--mut)"]{font-size:10px;font-weight:500}
 <p class="note">Aus deinen Angaben vom 25.11.2026 übernommen, hier nicht neu geprüft.</p>
 </section>
 </div>
+<section id="more" data-v="more">
+<div class="mlist">
+<button type="button" class="mrow" data-go="mkt" data-gs="rad"><span><b>Markt</b><small>Tagesbericht, Altseason-Radar, Fear &amp; Greed</small></span><i>›</i></button>
+<button type="button" class="mrow" data-go="mkt" data-gs="kur"><span><b>Kurse</b><small>Kerzen-Chart, ETH gegen BTC</small></span><i>›</i></button>
+<button type="button" class="mrow" data-go="mkt" data-gs="geld"><span><b>Markt &amp; Geld</b><small>Marktkapitalisierung, Stablecoins, Börsen</small></span><i>›</i></button>
+<button type="button" class="mrow" data-go="wis"><span><b>Wissen</b><small>Steckbriefe aller Coins und Narrative</small></span><i>›</i></button>
+<button type="button" class="mrow" data-go="data" data-to="syncst"><span><b>Synchronisation</b><small>Kurse laden, Hintergrund-Abrufe</small></span><i>›</i></button>
+<button type="button" class="mrow" data-go="data" data-to="daten"><span><b>Import &amp; Backup</b><small>Configs einfügen, Sicherung, verschlüsselte Datei</small></span><i>›</i></button>
+<button type="button" class="mrow" data-go="data" data-to="diag"><span><b>Diagnose &amp; Sicherheit</b><small>Hänger, Fehler, Speicher</small></span><i>›</i></button>
+</div>
+</section>
 <section id="syncst" data-v="data">
 <h2>Synchronisation</h2>
 <div id="bgState" style="font-weight:600"></div>
@@ -910,13 +923,11 @@ svg text[fill="var(--mut)"]{font-size:10px;font-weight:500}
 <div id="shBg" hidden></div>
 <div id="sheet" role="dialog" aria-modal="true" aria-labelledby="shT" hidden><div class="grab"></div><div id="shC"></div></div>
 <nav class="tabs" aria-label="Bereiche" id="tabs">
-<button type="button" data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="3,17 9,11 13,14 21,6"/><polyline points="16,6 21,6 21,11"/></svg>Übersicht</button>
-<button type="button" data-tab="pos"><svg viewBox="0 0 24 24" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="16" y2="12"/><line x1="4" y1="17" x2="11" y2="17"/></svg>Positionen</button>
-<button type="button" data-tab="mkt"><svg viewBox="0 0 24 24" aria-hidden="true"><line x1="7" y1="4" x2="7" y2="20"/><rect x="5" y="8" width="4" height="8" rx="1"/><line x1="17" y1="3" x2="17" y2="18"/><rect x="15" y="6" width="4" height="7" rx="1"/></svg>Markt</button>
+<button type="button" data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="3,17 9,11 13,14 21,6"/><polyline points="16,6 21,6 21,11"/></svg>Depot</button>
 <button type="button" data-tab="ana"><svg viewBox="0 0 24 24" aria-hidden="true"><line x1="6" y1="20" x2="6" y2="11"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="18" y1="20" x2="18" y2="14"/></svg>Analyse</button>
 <button type="button" data-tab="plan"><svg viewBox="0 0 24 24" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><circle cx="9" cy="7" r="2.2"/><line x1="4" y1="12" x2="20" y2="12"/><circle cx="15" cy="12" r="2.2"/><line x1="4" y1="17" x2="20" y2="17"/><circle cx="8" cy="17" r="2.2"/></svg>Planen</button>
 <button type="button" data-tab="jrn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h11a1 1 0 0 1 1 1v15H7a1 1 0 0 1-1-1z"/><line x1="9.5" y1="9" x2="14.5" y2="9"/><line x1="9.5" y1="13" x2="14.5" y2="13"/></svg>Journal</button>
-<button type="button" data-tab="wis"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5c2.5-1 5-1 8 .8v13c-3-1.8-5.5-1.8-8-.8z"/><path d="M20 5.5c-2.5-1-5-1-8 .8v13c3-1.8 5.5-1.8 8-.8z"/></svg>Wissen</button>
+<button type="button" data-tab="more"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>Mehr</button>
 </nav>
 <script src="wissen.js"></script>
 <script>
@@ -1129,7 +1140,7 @@ $("shC").addEventListener("change",e=>{const t=e.target.dataset&&e.target.datase
 $("hideBtn").addEventListener("click",()=>{S.hide=!S.hide;save();render();if(SHT)$("shC").innerHTML=sheetHTML(by(SHT))});
 $("cm").addEventListener("click",e=>{const b=e.target.closest("[data-m]");if(b){MODE=b.dataset.m;drawChart();if(/^\d+$/.test(MODE))hStart()}});
 {const c=$("chart");c.addEventListener("pointerdown",chartTouch);c.addEventListener("pointermove",chartTouch);c.addEventListener("pointerleave",chartLeave);c.addEventListener("pointerup",e=>{if(e.pointerType!=="mouse")setTimeout(chartLeave,1500)});c.addEventListener("pointercancel",chartLeave)}
-const VT={home:"Übersicht",pos:"Positionen",mkt:"Markt",ana:"Analyse",plan:"Planen",jrn:"Journal",wis:"Wissen",data:"Daten"};
+const VT={home:"Depot",pos:"Depot",mkt:"Markt",ana:"Analyse",plan:"Planen",jrn:"Journal",wis:"Wissen",data:"Daten",more:"Mehr"};
 function setView(v){if(!VT[v])v="home";document.body.dataset.view=v;$("barT").textContent=VT[v]||"";closeSheet();$("tabs").querySelectorAll("[data-tab]").forEach(b=>{if(b.dataset.tab===v)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});try{sessionStorage.setItem("depot-view",v)}catch(e){}window.scrollTo(0,0);if(v==="home")drawChart();if(v==="mkt")renderMarket();if(v==="wis")renderWis();if(v==="data")bgRender();drawViz()}
 $("tabs").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(b)setView(b.dataset.tab)});
 $("goData").addEventListener("click",()=>setView("data"));
@@ -1536,7 +1547,7 @@ function autoSync(){if(!S.auto||document.hidden||!D.length||S.bgOff)return;const
 $("autoCb").checked=!!S.auto;$("autoCb").addEventListener("change",e=>{S.auto=e.target.checked;save();if(S.auto)autoSync()});
 document.addEventListener("visibilitychange",()=>{if(document.hidden){svFlush();if(bgTimer){clearInterval(bgTimer);bgTimer=null}if(hTimer){clearTimeout(hTimer);hTimer=null}}else setTimeout(()=>{autoSync();hStart();if(!mBusy)mRun();bgRender()},700)});window.addEventListener("pagehide",svFlush);setInterval(autoSync,60e3);setTimeout(autoSync,1200);
 $("wdBtn").addEventListener("click",async()=>{const txt=JSON.stringify({app:"depot-widget",at:new Date().toISOString(),coins:D.map(d=>[d.t,d.id,d.q])});try{await navigator.clipboard.writeText(txt);dmsg("Für das Widget kopiert. Jetzt Scriptable öffnen und das Widget-Skript einmal starten.")}catch(e){$("box").value=txt;$("box").focus();$("box").select();dmsg("Text steht im Feld – bitte kopieren, dann Scriptable öffnen und das Skript starten.")}});
-const VER="48",VERD="14.12.2026";
+const VER="49",VERD="14.12.2026";
 function drawMv(pass){const P=[["1","24 h",8],["7","7 T",20],["30","30 T",40],["90","90 T",60]],cur=P.find(p=>p[0]===UI.mp)||P[0],N=+cur[0];
  $("srt").innerHTML=P.map(f=>`<button type="button" class="chip" data-s="${f[0]}" aria-pressed="${cur[0]===f[0]}">${f[1]}</button>`).join("");$("qnote").hidden=true;
  const rows=D.filter(pass).map(d=>{const r=retN(d,N);return{d,r,e:r!==null&&isFinite(r)&&r>-100?pnlR(d,N,r):0}}),tot=rows.reduce((a,x)=>a+x.e,0),ok=rows.filter(x=>x.r!==null&&isFinite(x.r)),up=ok.filter(x=>x.r>=0).sort((a,b)=>b.r-a.r),dn=ok.filter(x=>x.r<0).sort((a,b)=>a.r-b.r),no=rows.filter(x=>x.r===null||!isFinite(x.r)),srt=ok.map(x=>x.r).sort((a,b)=>a-b),med=srt.length?(srt[Math.floor((srt.length-1)/2)]+srt[Math.ceil((srt.length-1)/2)])/2:null,bt=btcRet(N);
@@ -2151,7 +2162,7 @@ chartPts=function(mode){if(!hasJr()||(mode!=="1d"&&mode!=="7d"))return chartPts3
 /* Einklappen */
 S.col=S.col&&typeof S.col==="object"?S.col:{};
 function colInit(){const idx={};document.querySelectorAll("section").forEach(sec=>{const h=sec.querySelector(":scope>h2");if(!h||/^(empty|.*Empty)$/.test(sec.id||""))return;const v=sec.closest("[data-v]"),sb=sec.closest("[data-s]"),g=(v?v.dataset.v:"")+"|"+(sb?sb.dataset.s:"");
- const k=g+"|"+(h.id||h.textContent.trim().slice(0,40));sec.dataset.ck=k;h.classList.add("ch");h.setAttribute("role","button");h.setAttribute("tabindex","0");idx[g]=(idx[g]||0)+1;const dflt=!/^(home|pos)\|/.test(g)&&idx[g]>2;
+ const k=g+"|"+(h.id||h.textContent.trim().slice(0,40));sec.dataset.ck=k;h.classList.add("ch");h.setAttribute("role","button");h.setAttribute("tabindex","0");idx[g]=(idx[g]||0)+1;const dflt=!/^(home|pos|more|data)\|/.test(g)&&idx[g]>1;
  const z=S.col[k]===undefined?dflt:!!S.col[k];sec.classList.toggle("cz",z);h.setAttribute("aria-expanded",String(!z))})}
 function colTog(h){const sec=h.parentElement,z=!sec.classList.contains("cz");sec.classList.toggle("cz",z);h.setAttribute("aria-expanded",String(!z));S.col[sec.dataset.ck]=z?1:0;save();if(!z)setTimeout(drawViz,30)}
 document.addEventListener("click",e=>{const h=e.target.closest("section>h2.ch");if(!h||e.target.closest("button,a,input,select,label"))return;colTog(h)});
@@ -2505,6 +2516,33 @@ $("expEnc").addEventListener("click",async()=>{if(!(window.crypto&&crypto.subtle
 {const di0=doImport;doImport=function(txt){let o=null;if(/"app"\s*:\s*"depot-enc"/.test(txt)){try{const a=txt.indexOf("{"),b=txt.lastIndexOf("}");o=JSON.parse(txt.slice(a,b+1))}catch(e){}}
  if(!o||o.app!=="depot-enc"){di0(txt);return}const pw=prompt("Passwort der verschlüsselten Sicherung");if(pw===null)return;dmsg("Entschlüssele …");
  decTxt(o,pw).then(pt=>di0(pt)).catch(()=>dmsg("Falsches Passwort oder beschädigte Datei.",true))}}
+
+/* ===== v49: neue Navigation, Gruppen, Heute, Wissen in der Coin-Seite ===== */
+const GRP={ana:{zus:["ant","nar"],qual:["chk","vt"],perf:["ret"]},plan:{buy:["buy"],pm:["pm"],sim:["sim"],ziel:["ziel","mark"]}};
+const GLAB={ana:[["zus","Zusammensetzung"],["qual","Qualität"],["perf","Performance"]],plan:[["buy","Nachkauf"],["pm","Preise"],["sim","Szenario"],["ziel","Ziele"]]};
+let GS={ana:"zus",plan:"buy"};try{const g=JSON.parse(sessionStorage.getItem("depot-gsub")||"{}");Object.keys(GS).forEach(v=>{if(g&&GRP[v][g[v]])GS[v]=g[v]})}catch(e){}
+Object.keys(GRP).forEach(v=>{if(!GRP[v][GS[v]].includes(SUB[v]))SUB[v]=GRP[v][GS[v]][0]});
+{const as0=applySub;applySub=function(){as0();Object.keys(GRP).forEach(v=>{const G=GRP[v];if(!G[GS[v]].includes(SUB[v])){const k=Object.keys(G).find(k=>G[k].includes(SUB[v]));if(k)GS[v]=k}
+ $(v+"Sub").innerHTML=chipsH(GLAB[v],GS[v],"gsub");document.querySelectorAll(`[data-v="${v}"][data-s]`).forEach(el=>el.classList.toggle("soff",!G[GS[v]].includes(el.dataset.s)))})}}
+Object.keys(GRP).forEach(v=>$(v+"Sub").addEventListener("click",e=>{const b=e.target.closest("[data-gsub]");if(!b)return;GS[v]=b.dataset.gsub;SUB[v]=GRP[v][GS[v]][0];try{sessionStorage.setItem("depot-gsub",JSON.stringify(GS));sessionStorage.setItem("depot-sub",JSON.stringify(SUB))}catch(x){}applySub();window.scrollTo(0,0);drawViz()}));
+{const dvG=drawViz;drawViz=function(){const v=document.body.dataset.view,G=GRP[v];if(!G){dvG();return}const L=G[GS[v]]||[];if(!L.length){dvG();return}L.forEach(s=>{SUB[v]=s;dvG()})}}
+/* Mehr-Seite und Zurück */
+const MORE=new Set(["mkt","wis","data"]);
+{const sv1=setView;setView=function(v){let jump=null;if(v==="pos"){v="home";jump="positionen"}sv1(v);const cur=MORE.has(v)?"more":v;$("tabs").querySelectorAll("[data-tab]").forEach(b=>{if(b.dataset.tab===cur)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});$("bkM").hidden=!MORE.has(v);if(jump){const e=$(jump);if(e)setTimeout(()=>e.scrollIntoView({block:"start"}),60)}}}
+$("bkM").addEventListener("click",()=>setView("more"));
+$("more").addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(!b)return;const v=b.dataset.go;if(b.dataset.gs&&SUBS[v]){SUB[v]=b.dataset.gs;applySub()}setView(v);const t=b.dataset.to&&$(b.dataset.to);if(t)setTimeout(()=>t.scrollIntoView({block:"start"}),80)});
+/* Heute: Termine der nächsten 7 Tage für gehaltene Coins */
+function drawWeek(){const e=$("wk");if(!e)return;const now=new Date();now.setHours(0,0,0,0);const lim=now.getTime()+8*864e5;
+ const xs=(typeof EV!=="undefined"?EV:[]).filter(x=>by(x[0])&&(()=>{const t=new Date(x[1]+"T12:00:00").getTime();return t>=now.getTime()&&t<lim})()).sort((a,b)=>a[1].localeCompare(b[1]));
+ e.hidden=!xs.length;e.textContent=xs.length?"Diese Woche: "+xs.slice(0,3).map(x=>x[0]+" "+dDE(x[1]).slice(0,6)).join(" · ")+(xs.length>3?" · +"+(xs.length-3):""):""}
+$("wk").addEventListener("click",()=>{GS.plan="ziel";SUB.plan="ziel";applySub();setView("plan");setTimeout(()=>{const t=$("termine");if(t)t.scrollIntoView({block:"start"})},80)});
+{const dv3=drawViz;drawViz=function(){dv3();if(document.body.dataset.view==="home")drawWeek()}}
+/* Wissen direkt in der Coin-Seite */
+{const sh9=sheetHTML;sheetHTML=function(d){const h=sh9(d),c=typeof WI!=="undefined"&&WI.coin&&WI.coin[d.t];if(!c)return h;
+ const row=(l,t)=>t?`<div class="wkr"><div class="cl">${l}</div><div>${esc(t)}</div></div>`:"";
+ return h+`<details class="wkb"><summary>Wissen: ${esc(c.k||c.n||d.t)}</summary>${row("Was es ist",c.was)}${row("Geschäft",c.biz)}${row("Token und Wert",c.tok)}${row("Partner",c.par)}${row("Konkurrenz",c.kon)}${row("Pro",c.pro)}${row("Contra",c.con)}<button type="button" class="bgl" data-wopen="${d.t}" style="margin-top:8px">Im Wissen öffnen</button></details>`}}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-wopen]");if(!b)return;WZ.coin=b.dataset.wopen;closeSheet();setView("wis")});
+setView(document.body.dataset.view||"home");
 
 applySub();
 render();bgRender();
